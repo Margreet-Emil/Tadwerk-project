@@ -1,0 +1,100 @@
+@model ShopVm
+@{ ViewData["Title"] = "Finished goods"; var role = User.IsInRole(Roles.Customer); }
+
+<div class="page-header fade-in">
+    <span class="pill">🛍️ The Shop</span>
+    <h1>Finished goods</h1>
+    <p class="muted">Made by our recycling partner from recycled Paper, Glass, Plastic &amp; Electronics. Log in to order with <strong>Coins, Vouchers, or Cash on Delivery</strong>. A delivery person brings it to your saved address.</p>
+</div>
+
+@if (Model.User != null)
+{
+    <div class="card addr-card" style="margin:20px 0">
+        <div>
+            <span class="muted" style="font-size:.88rem">Your balance</span>
+            <div style="display:flex;align-items:center;gap:16px;margin-top:4px;flex-wrap:wrap">
+                <span style="font-size:1.5rem;font-weight:800;color:var(--g)">🪙 @Model.User.Coins coins</span>
+                <span style="font-size:1.1rem;font-weight:600;color:var(--muted)">+ @Model.User.Vouchers vouchers</span>
+                <span class="muted" style="font-size:.85rem">(1 voucher = @Rates.VoucherCoins coins)</span>
+            </div>
+        </div>
+        <div style="min-width:260px;flex:1;max-width:420px">
+            @if (Model.User.HasDeliveryProfile)
+            {
+                <span class="muted" style="font-size:.88rem">📍 Delivering to</span>
+                <div style="font-weight:600">@Model.User.Address</div>
+                <div class="muted" style="font-size:.9rem">📞 @Model.User.Phone · <a asp-controller="Customer" asp-action="Profile" asp-route-returnUrl="/Shop">change</a></div>
+            }
+            else
+            {
+                <div class="flash err" style="margin:0">Add your phone and address before ordering.</div>
+                <a class="btn small" style="margin-top:8px" asp-controller="Customer" asp-action="Profile" asp-route-returnUrl="/Shop">Add address &amp; phone</a>
+            }
+        </div>
+    </div>
+}
+else if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="card addr-card" style="margin:20px 0;background:#FFFDF8;border-color:#D8E8DF">
+        <div style="display:flex;gap:14px;align-items:center">
+            <div class="pin">🔐</div>
+            <div>
+                <strong>Log in to order</strong>
+                <div class="muted" style="font-size:.92rem">We deliver to the address saved in your account, so every order reaches the right door.</div>
+            </div>
+        </div>
+        <div class="row" style="margin:0">
+            <a class="btn" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Shop">Log in</a>
+            <a class="btn ghost" asp-controller="Account" asp-action="Register">Create account</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="flash ok" style="margin:20px 0">ℹ️ Ordering is available to customer accounts. You are logged in with a staff or factory account.</div>
+}
+
+<div class="goods" style="margin-top:24px">
+@foreach (var g in Model.Goods)
+{
+    var vouchers = Rates.VouchersFor(g.PriceCoins);
+    var egp = Rates.EgpFor(g.PriceCoins);
+    <div class="card good slide-up" style="--d:@((Model.Goods.IndexOf(g) % 6) * 0.04)s">
+        <partial name="_ProductImage" model="g" />
+        <div style="margin-top:14px">
+            <h3>@g.Name <span class="tag">@g.MaterialTag</span></h3>
+            <p class="muted" style="margin:4px 0 8px;font-size:.9rem">@g.Description</p>
+            <div class="price">🪙 @g.PriceCoins coins <span class="muted" style="font-weight:400;font-size:.85rem">or @vouchers voucher@(vouchers == 1 ? "" : "s")</span></div>
+            <div style="font-weight:700;color:var(--ink);font-size:.95rem;margin-top:2px">💵 @egp EGP <span class="muted" style="font-weight:400;font-size:.82rem">(Cash on delivery)</span></div>
+            <div class="muted" style="font-size:.82rem;margin-top:4px">@(g.Stock > 0 ? g.Stock + " in stock" : "Out of stock")</div>
+        </div>
+        @if (Model.User != null)
+        {
+            var coinsOk = Model.User.Coins >= g.PriceCoins;
+            var vouchersOk = Model.User.Vouchers >= vouchers;
+            <div class="btns">
+                <form asp-controller="Shop" asp-action="Buy" asp-route-id="@g.Id" method="post">
+                    <input type="hidden" name="payWith" value="Coins">
+                    <button class="btn small" disabled="@(!coinsOk || g.Stock <= 0)">
+                        @(coinsOk ? "Coins" : "Need " + (g.PriceCoins - Model.User.Coins))
+                    </button>
+                </form>
+                <form asp-controller="Shop" asp-action="Buy" asp-route-id="@g.Id" method="post">
+                    <input type="hidden" name="payWith" value="Vouchers">
+                    <button class="btn small ghost" disabled="@(!vouchersOk || g.Stock <= 0)">Vouchers</button>
+                </form>
+                <form asp-controller="Shop" asp-action="Buy" asp-route-id="@g.Id" method="post" style="flex-basis:100%">
+                    <input type="hidden" name="payWith" value="Cash">
+                    <button class="btn small ghost" disabled="@(g.Stock <= 0)">💵 Cash on delivery (@egp EGP)</button>
+                </form>
+            </div>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <div class="btns">
+                <a class="btn small" style="width:100%" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Shop">🔐 Log in to order</a>
+            </div>
+        }
+    </div>
+}
+</div>

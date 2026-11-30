@@ -1,0 +1,119 @@
+@model HomeVm
+@using System.Globalization
+@{ ViewData["Title"] = "Recycle. Earn. Reuse."; }
+
+<section class="hero2">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <div>
+        <span class="pill fade-in">♻️ Recycling made simple</span>
+        <h1 style="margin-top:14px" class="fade-in">Recycle your <span class="rotator" data-rotate="plastic|paper|glass|metal|electronics">plastic</span><br>Earn coins. Get something new back.</h1>
+        <p class="lead fade-in" style="--d:.15s">TADWEERK is the link between you and our recycling partner. We collect your materials, the partner turns them into new products, and a delivery person brings those products to your door. Pay with coins, vouchers, or cash on delivery.</p>
+        <div class="row fade-in" style="--d:.3s">
+            <a class="btn big" asp-controller="Account" asp-action="Register">Start recycling →</a>
+            <a class="btn big ghost" asp-controller="Shop" asp-action="Index">Browse shop</a>
+            <a class="btn big ghost" asp-controller="Home" asp-action="About">About us</a>
+        </div>
+    </div>
+    <div class="hero-visual fade-in" style="--d:.2s">
+        <div class="hero-ring" aria-hidden="true">
+            <svg viewBox="0 0 400 400" fill="none">
+                <circle cx="200" cy="200" r="190" stroke="#1F7A4D" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 12" stroke-linecap="round"/>
+                <g fill="#1F7A4D"><circle cx="200" cy="10" r="7"/><circle cx="390" cy="200" r="5" fill="#F5A524"/><circle cx="200" cy="390" r="7"/><circle cx="10" cy="200" r="5" fill="#F5A524"/></g>
+            </svg>
+        </div>
+        <div class="hero-photo"><img src="~/images/hero.jpg" alt="Sunlit green leaves" onerror="this.remove()"></div>
+        <div class="float-chip c1">♻️ Plastic <span style="color:var(--g)">+40 / kg</span></div>
+        <div class="float-chip c2">🪙 Coins → 🎟️ Vouchers</div>
+        <div class="float-chip c3">🚚 Delivered to your door</div>
+    </div>
+</section>
+
+<div class="statband">
+    <div class="s"><b data-count="@Model.TotalKg.ToString("0.##", CultureInfo.InvariantCulture)" data-decimals="1">0</b><span>kg of materials collected</span></div>
+    <div class="s"><b data-count="@Model.Pickups">0</b><span>pickups completed</span></div>
+    <div class="s"><b data-count="@Model.Recyclers">0</b><span>recyclers &amp; companies</span></div>
+    <div class="s"><b data-count="@Model.GoodsDelivered">0</b><span>finished goods delivered</span></div>
+</div>
+
+<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+        @for (var k = 0; k < 2; k++)
+        {
+            <span>♻️ Plastic</span><span>📄 Paper</span><span>🫙 Glass</span><span>⚙️ Metal</span><span>🔌 Electronics</span>
+            <span>🪙 Earn coins</span><span>🎟️ Get vouchers</span><span>🛍️ Shop recycled goods</span><span>🚚 Doorstep delivery</span>
+        }
+    </div>
+</div>
+
+<h2 class="section-title">How the cycle works</h2>
+<div class="flow">
+    <div class="node" style="--nd:.1s"><div class="dot">📮</div><div><h3>Hand over</h3><p>Request a pickup. Not sure of the weight? Pick the items and we estimate it.</p></div></div>
+    <div class="node" style="--nd:.4s"><div class="dot">🚐</div><div><h3>Collector weighs</h3><p>The collector confirms the real weight and you get coins.</p></div></div>
+    <div class="node" style="--nd:.7s"><div class="dot">🏭</div><div><h3>Partner recycles</h3><p>Our partner factory turns the materials into new goods.</p></div></div>
+    <div class="node" style="--nd:1s"><div class="dot">🛍️</div><div><h3>Shop</h3><p>Log in and order with coins, vouchers or cash on delivery.</p></div></div>
+    <div class="node" style="--nd:1.3s"><div class="dot">🚚</div><div><h3>Delivered</h3><p>A delivery person brings it to your saved address.</p></div></div>
+</div>
+
+<h2 class="section-title">For factories and companies</h2>
+<div class="grid3">
+    <div class="card hoverable">
+        <div style="font-size:1.8rem;margin-bottom:10px">📋</div>
+        <h3>Request what you need</h3>
+        <p class="muted">Log in, choose a material and ask for kilos or tons.</p>
+    </div>
+    <div class="card hoverable">
+        <div style="font-size:1.8rem;margin-bottom:10px">⚡</div>
+        <h3>Instant stock check</h3>
+        <p class="muted">If we have less than you asked for, you see the amount available instantly and decide: Accept or No thanks.</p>
+    </div>
+    <div class="card hoverable">
+        <div style="font-size:1.8rem;margin-bottom:10px">🤝</div>
+        <h3>Sell to us</h3>
+        <p class="muted">Companies can hand over large quantities. We accept them as far as factories need.</p>
+    </div>
+</div>
+
+<h2 class="section-title">Finished goods</h2>
+<div class="goods">
+@foreach (var g in Model.Goods)
+{
+    <div class="card good">
+        <partial name="_ProductImage" model="g" />
+        <h3 style="margin-top:14px">@g.Name <span class="tag">@g.MaterialTag</span></h3>
+        <div class="price">🪙 @g.PriceCoins coins <span class="muted" style="font-weight:400;font-size:.86rem">· 💵 @Rates.EgpFor(g.PriceCoins) EGP</span></div>
+    </div>
+}
+</div>
+<p style="margin-top:20px"><a class="btn ghost" asp-controller="Shop" asp-action="Index">See all finished goods →</a></p>
+
+@if (Model.Reviews.Any())
+{
+    <h2 class="section-title">💬 What our customers say</h2>
+    <div class="grid3">
+    @foreach (var r in Model.Reviews)
+    {
+        <div class="card hoverable quote" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+            <div>
+                <div class="stars" style="margin-bottom:8px">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</div>
+                <p style="margin:0;color:var(--ink);font-size:.96rem">@r.Comment</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-size:.85rem">
+                <div class="avatar">@Fmt.Initials(r.AuthorName)</div>
+                <div><strong>@r.AuthorName</strong><br><span class="muted" style="font-size:.78rem">@r.RoleLabel</span></div>
+            </div>
+        </div>
+    }
+    </div>
+    <p class="muted" style="margin-top:10px;font-size:.88rem">Reviews are written by customers from their own page after they receive an order or a pickup.</p>
+}
+
+<div class="card" style="margin-top:36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(135deg,#E8F5EE,#F4F8F6)">
+    <div>
+        <h3 style="font-size:1.25rem">Ready to be part of the cycle?</h3>
+        <p class="muted" style="margin-top:4px">Create an account in a minute. Recycle, earn coins and shop recycled goods.</p>
+    </div>
+    <div class="row" style="margin-top:0">
+        <a class="btn" asp-controller="Account" asp-action="Register">Join TADWEERK</a>
+        <a class="btn ghost" asp-controller="Home" asp-action="About">Why recycling matters →</a>
+    </div>
+</div>

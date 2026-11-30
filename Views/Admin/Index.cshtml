@@ -1,0 +1,152 @@
+@model AdminVm
+@using System.Globalization
+@{ ViewData["Title"] = "Admin"; }
+
+<div class="page-header fade-in">
+    <span class="pill">🛡️ Admin Panel</span>
+    <h1>All requests</h1>
+    <p class="muted">Pickups from users and companies, requests from factories, and finished goods coming back from the partner.</p>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.05s">📦 Stock levels</h2>
+<div class="grid4 slide-up" style="--d:.08s">
+@foreach (var m in Model.Materials)
+{
+    <div class="card stat hoverable">
+        <span class="muted">@Fmt.MaterialIcon(m.Name) @m.Name</span>
+        <strong class="green num">@Fmt.Kg(m.StockKg)</strong>
+        <span class="chip @(m.StockKg > 0 ? "collected" : "rejected")">@(m.StockKg > 0 ? "In stock" : "Empty")</span>
+    </div>
+}
+</div>
+
+<h2 class="section-title slide-up" style="--d:.12s">🚐 Pickup requests</h2>
+<div class="card tablecard slide-up" style="--d:.15s">
+<table>
+    <thead><tr><th>From</th><th>Material</th><th>Quantity</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Pickups)
+    {
+        <tr>
+            <td><strong>@r.User!.FullName</strong> @(r.User.IsCompany ? "<span class=\"chip\">company</span>" : "")</td>
+            <td>@r.Material!.Name</td>
+            <td>@(r.InputMode == "Count" ? $"{r.Count} bottles x {r.BottleLiters} L (about {Fmt.Kg(r.EstimatedKg)})" : r.InputMode == "Item" ? $"{r.Count} x {r.ItemName} (about {Fmt.Kg(r.EstimatedKg)})" : Fmt.Kg(r.EstimatedKg))</td>
+            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+            <td>
+            @if (r.Status == PickupStatus.Pending)
+            {
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <form asp-controller="Admin" asp-action="ApprovePickup" asp-route-id="@r.Id" method="post" class="inline">
+                    <select name="collectorId" aria-label="Collector" style="width:150px">
+                        @foreach (var c in Model.Collectors) { <option value="@c.Id">@c.FullName</option> }
+                    </select>
+                    <button class="btn small">✅ Approve</button>
+                </form>
+                <form asp-controller="Admin" asp-action="RejectPickup" asp-route-id="@r.Id" method="post" class="inline"><button class="btn small danger">❌ Reject</button></form>
+                </div>
+            }
+            else if (r.Status == PickupStatus.Approved) { <span class="muted">With @r.Collector?.FullName</span> }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.2s">🏭 Factory requests</h2>
+<div class="card tablecard slide-up" style="--d:.22s">
+<table>
+    <thead><tr><th>Factory</th><th>Material</th><th>Asked for</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.BizRequests)
+    {
+        <tr>
+            <td>@r.Business!.FullName</td>
+            <td>@r.Material!.Name</td>
+            <td>@Fmt.Kg(r.RequestedKg)@(r.Status == BizStatus.PartialOffer ? $" (offered {Fmt.Kg(r.OfferedKg ?? 0)})" : "")</td>
+            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+            <td>
+            @if (r.Status == BizStatus.Pending)
+            {
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <form asp-controller="Admin" asp-action="ApproveBusiness" asp-route-id="@r.Id" method="post"><button class="btn small">✅ Approve</button></form>
+                <form asp-controller="Admin" asp-action="RejectBusiness" asp-route-id="@r.Id" method="post"><button class="btn small danger">❌ Reject</button></form>
+                </div>
+            }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.28s">🛍️ Finished goods orders (assigned to the delivery team)</h2>
+<div class="card tablecard slide-up" style="--d:.3s">
+<table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Address &amp; phone</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var o in Model.Orders)
+    {
+        <tr>
+            <td>@o.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td><strong>@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User!.FullName : o.CustomerName)</strong></td>
+            <td>@o.FinishedGood!.Name (@o.Amount @(o.PaidWith == "Cash" ? "EGP Cash" : o.PaidWith.ToLower()))</td>
+            <td>@o.Address<br><span class="muted" style="font-size:.85rem">📞 @o.Phone</span></td>
+            <td><span class="chip @o.Status.ToString().ToLower()">@Fmt.Label(o.Status)</span></td>
+            <td>
+            @if (o.Status == OrderStatus.Pending)
+            {
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <form asp-controller="Admin" asp-action="AssignOrder" asp-route-id="@o.Id" method="post" class="inline">
+                    <select name="deliveryId" aria-label="Delivery person" style="width:160px">
+                        @foreach (var c in Model.DeliveryStaff) { <option value="@c.Id">@c.FullName</option> }
+                    </select>
+                    <button class="btn small">🚚 Assign</button>
+                </form>
+                <form asp-controller="Admin" asp-action="CancelOrder" asp-route-id="@o.Id" method="post" class="inline"><button class="btn small danger">❌ Cancel</button></form>
+                </div>
+            }
+            else if (o.Delivery != null) { <span class="muted">🚚 @o.Delivery.FullName</span> }
+            </td>
+        </tr>
+    }
+    @if (!Model.Orders.Any()) { <tr><td colspan="6" class="muted">No orders yet.</td></tr> }
+    </tbody>
+</table>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.31s">👥 Staff accounts</h2>
+<div class="card slide-up" style="--d:.31s">
+    <p class="muted" style="margin-bottom:12px">Collectors pick up materials. Delivery people deliver finished goods. Neither can register by themselves, only you can create them.
+    Current: @Model.Collectors.Count collector(s), @Model.DeliveryStaff.Count delivery person(s).</p>
+    <form asp-controller="Admin" asp-action="AddStaff" method="post" class="form">
+        <div><label for="sfName">Full name</label><input id="sfName" name="fullName" required></div>
+        <div><label for="sfEmail">Email</label><input id="sfEmail" name="email" type="email" required></div>
+        <div><label for="sfPass">Password (6+)</label><input id="sfPass" name="password" type="password" minlength="6" required></div>
+        <div><label for="sfRole">Role</label>
+            <select id="sfRole" name="role"><option value="Delivery">Delivery person</option><option value="Collector">Collector</option></select></div>
+        <div><button class="btn">Create account</button></div>
+    </form>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.32s">📦 Finished goods from the partner</h2>
+<div class="card tablecard slide-up" style="--d:.3s">
+<table>
+    <thead><tr><th>Date</th><th>From</th><th>Product</th><th>Quantity</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Shipments)
+    {
+        <tr>
+            <td>@s.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td>@s.Business!.FullName</td>
+            <td>@s.FinishedGood!.Name</td>
+            <td>@s.Quantity</td>
+            <td>
+            @if (s.Received) { <span class="chip collected">In the shop ✅</span> }
+            else { <form asp-controller="Admin" asp-action="ReceiveShipment" asp-route-id="@s.Id" method="post"><button class="btn small">📥 Receive & list in shop</button></form> }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,66 @@
+@using System.Security.Claims
+@{ var role = User.FindFirstValue(ClaimTypes.Role); }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] - TADWEERK</title>
+    <link rel="icon" href="~/images/logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true">
+</head>
+<body>
+<div id="scrollBar" aria-hidden="true"></div>
+<header class="top" id="siteHeader"><div class="wrap bar">
+    <a class="brand" asp-controller="Home" asp-action="Index">
+        <img src="~/images/logo.svg" alt="" width="34" height="34">
+        <span>TADWEERK</span>
+    </a>
+    <nav>
+        <a asp-controller="Home" asp-action="Index">Home</a>
+        <a asp-controller="Home" asp-action="About">About</a>
+        <a asp-controller="Shop" asp-action="Index">Finished goods</a>
+        @if (role == Roles.Customer)   { <a asp-controller="Customer"  asp-action="Index">My wallet</a> }
+        @if (role == Roles.Collector)  { <a asp-controller="Collector" asp-action="Index">My pickups</a> }
+        @if (role == Roles.Delivery)   { <a asp-controller="Delivery"  asp-action="Index">My deliveries</a> }
+        @if (role == Roles.Business)   { <a asp-controller="Business"  asp-action="Index">Materials & requests</a> }
+        @if (role == Roles.Admin)      { <a asp-controller="Admin"     asp-action="Index">Admin</a> }
+    </nav>
+    <div class="auth">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            if (role == Roles.Customer) { <a class="who" asp-controller="Customer" asp-action="Profile" title="My address &amp; phone">👤 @User.Identity.Name</a> }
+            else { <span class="who">👤 @User.Identity.Name</span> }
+            <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn ghost small">Log out</button></form>
+        }
+        else
+        {
+            <a class="btn ghost small" asp-controller="Account" asp-action="Login">Log in</a>
+            <a class="btn small" asp-controller="Account" asp-action="Register">Join now</a>
+        }
+    </div>
+</div></header>
+
+@if (TempData["ok"] is string ok)
+{
+    <div class="wrap"><div class="flash ok">✅ @ok</div></div>
+}
+@if (TempData["err"] is string err)
+{
+    <div class="wrap"><div class="flash err">❌ @err</div></div>
+}
+
+<main class="wrap">@RenderBody()</main>
+
+<footer>
+    <div class="wrap">
+        <strong style="color:var(--g)">TADWEERK</strong> connects homes and businesses with our recycling partner.
+        <span style="margin-left:12px;opacity:.7">Recycle. Earn. Reuse.</span>
+    </div>
+</footer>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

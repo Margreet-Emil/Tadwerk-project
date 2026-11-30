@@ -1,0 +1,80 @@
+@model DeliveryVm
+@using System.Globalization
+@{ ViewData["Title"] = "My deliveries"; }
+
+<div class="page-header fade-in">
+    <span class="pill">🚚 Delivery</span>
+    <h1>My deliveries</h1>
+    <p class="muted">Finished goods the admin assigned to you. Start the trip, deliver, and the customer confirms receipt. Material pickups are handled by collectors.</p>
+</div>
+
+<div class="grid3" style="margin-top:20px">
+    <div class="card stat"><span class="muted">📦 To start</span><strong class="num green" data-count="@Model.ToStart.Count">0</strong></div>
+    <div class="card stat"><span class="muted">🛵 On the way</span><strong class="num green" data-count="@Model.OnTheWay.Count">0</strong></div>
+    <div class="card stat"><span class="muted">✅ Recently delivered</span><strong class="num green" data-count="@Model.Done.Count">0</strong></div>
+</div>
+
+@functions {
+    static string Maps(string addr) => "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(addr ?? "");
+}
+
+<h2 class="section-title">📦 Ready to start</h2>
+<div class="grid2">
+@foreach (var o in Model.ToStart)
+{
+    <div class="card delivery-card">
+        <h3>@o.FinishedGood!.Name <span class="chip assigned">Assigned</span></h3>
+        <div class="meta" style="margin-top:8px">
+            <div>👤 <strong>@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User!.FullName : o.CustomerName)</strong></div>
+            <div>📞 <a href="tel:@o.Phone">@(string.IsNullOrWhiteSpace(o.Phone) ? "No phone" : o.Phone)</a></div>
+            <div>📍 @o.Address · <a href="@Maps(o.Address)" target="_blank" rel="noopener">open map</a></div>
+            <div>@(o.PaidWith == "Cash" ? $"💵 Collect {o.Amount} EGP cash on delivery" : $"✅ Already paid with {o.PaidWith.ToLower()}")</div>
+        </div>
+        <div class="big-actions">
+            <form asp-controller="Delivery" asp-action="Start" asp-route-id="@o.Id" method="post"><button class="btn small">🚚 Start delivery</button></form>
+            <form asp-controller="Delivery" asp-action="Failed" asp-route-id="@o.Id" method="post"><button class="btn small danger">Return to admin</button></form>
+        </div>
+    </div>
+}
+</div>
+@if (!Model.ToStart.Any()) { <div class="card muted" style="text-align:center">Nothing waiting. 🎉</div> }
+
+<h2 class="section-title">🛵 On the way</h2>
+<div class="grid2">
+@foreach (var o in Model.OnTheWay)
+{
+    <div class="card delivery-card" style="border-left-color:var(--amber)">
+        <h3>@o.FinishedGood!.Name <span class="chip pending">Out for delivery</span></h3>
+        <div class="meta" style="margin-top:8px">
+            <div>👤 <strong>@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User!.FullName : o.CustomerName)</strong></div>
+            <div>📞 <a href="tel:@o.Phone">@(string.IsNullOrWhiteSpace(o.Phone) ? "No phone" : o.Phone)</a></div>
+            <div>📍 @o.Address · <a href="@Maps(o.Address)" target="_blank" rel="noopener">open map</a></div>
+            <div>@(o.PaidWith == "Cash" ? $"💵 Collect {o.Amount} EGP cash on delivery" : $"✅ Already paid with {o.PaidWith.ToLower()}")</div>
+        </div>
+        <div class="big-actions">
+            <form asp-controller="Delivery" asp-action="Deliver" asp-route-id="@o.Id" method="post"><button class="btn small">✅ Mark as delivered</button></form>
+            <form asp-controller="Delivery" asp-action="Failed" asp-route-id="@o.Id" method="post"><button class="btn small danger">Could not deliver</button></form>
+        </div>
+    </div>
+}
+</div>
+@if (!Model.OnTheWay.Any()) { <div class="card muted" style="text-align:center">No trips in progress.</div> }
+
+<h2 class="section-title">🧾 Recently delivered</h2>
+<div class="card tablecard">
+<table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var o in Model.Done)
+    {
+        <tr>
+            <td>@o.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td>@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User!.FullName : o.CustomerName)</td>
+            <td>@o.FinishedGood!.Name</td>
+            <td><span class="chip @o.Status.ToString().ToLower()">@Fmt.Label(o.Status)</span></td>
+        </tr>
+    }
+    @if (!Model.Done.Any()) { <tr><td colspan="4" class="muted">Nothing delivered yet.</td></tr> }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,249 @@
+@model BusinessVm
+@using System.Globalization
+@{ ViewData["Title"] = "Materials & requests"; }
+
+<div class="page-header fade-in">
+    <span class="pill">🏭 Factory Dashboard</span>
+    <h1>Materials &amp; requests</h1>
+    <p class="muted">Ask for the amount you need. If we have less, you'll see what's available instantly and decide — no waiting.</p>
+</div>
+
+<h2 class="section-title slide-up">📦 Available now</h2>
+<div class="materials-grid slide-up" style="--d:.05s">
+@foreach (var m in Model.Materials)
+{
+    <div class="mat-card @(m.StockKg > 0 ? "has-stock" : "no-stock")">
+        <div class="mat-icon">@Fmt.MaterialIcon(m.Name)</div>
+        <div class="mat-info">
+            <strong>@m.Name</strong>
+            <span class="mat-kg">@Fmt.Kg(m.StockKg)</span>
+        </div>
+        <span class="chip @(m.StockKg > 0 ? "collected" : "rejected")">@(m.StockKg > 0 ? "Available" : "Out of stock")</span>
+    </div>
+}
+</div>
+
+<h2 class="section-title slide-up" style="--d:.1s">📋 New request</h2>
+<div class="card request-card slide-up" style="--d:.15s">
+    <form id="reqForm" class="form" novalidate>
+        @Html.AntiForgeryToken()
+        <div>
+            <label for="materialId">Material</label>
+            <select id="materialId" name="materialId">
+                @foreach (var m in Model.Materials) {
+                    <option value="@m.Id" data-stock="@m.StockKg.ToString(CultureInfo.InvariantCulture)" data-name="@m.Name">@m.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="number" step="0.01" min="0.01" value="1">
+        </div>
+        <div>
+            <label for="unit">Unit</label>
+            <select id="unit" name="unit">
+                <option value="ton">ton</option>
+                <option value="kg">kg</option>
+            </select>
+        </div>
+        <div>
+            <button type="submit" class="btn" id="reqBtn">
+                <span class="btn-text">Send request</span>
+                <span class="btn-spin" hidden>⏳</span>
+            </button>
+        </div>
+    </form>
+    <div class="stock-preview" id="stockPreview"></div>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.2s">📂 My requests</h2>
+
+@if (Model.Requests.Any(x => x.Status == BizStatus.PartialOffer))
+{
+    <div class="offers-section slide-up" style="--d:.22s">
+    @foreach (var r in Model.Requests.Where(x => x.Status == BizStatus.PartialOffer))
+    {
+        <div class="card offer offer-card">
+            <div class="offer-icon">⚠️</div>
+            <div class="offer-body">
+                <h3>You asked for @Fmt.Kg(r.RequestedKg) of @r.Material!.Name</h3>
+                <div class="offer-amount">Only @Fmt.Kg(r.OfferedKg ?? 0) available now</div>
+                <p class="muted" style="margin:6px 0 0">Take what we have, or decline and wait for more.</p>
+                <div class="row">
+                    <form asp-controller="Business" asp-action="Respond" asp-route-id="@r.Id" method="post">
+                        <input type="hidden" name="accept" value="true">
+                        <button class="btn">✅ Accept @Fmt.Kg(r.OfferedKg ?? 0)</button>
+                    </form>
+                    <form asp-controller="Business" asp-action="Respond" asp-route-id="@r.Id" method="post">
+                        <input type="hidden" name="accept" value="false">
+                        <button class="btn ghost">❌ No thanks</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}
+
+<div class="card tablecard slide-up" style="--d:.25s">
+<table>
+    <thead><tr><th>Date</th><th>Material</th><th>Quantity</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Requests)
+    {
+        <tr class="table-row-anim">
+            <td>@r.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td>@r.Material!.Name</td>
+            <td>@Fmt.Kg(r.RequestedKg)</td>
+            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+        </tr>
+    }
+    @if (!Model.Requests.Any()) { <tr><td colspan="4" class="muted">No requests yet.</td></tr> }
+    </tbody>
+</table>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.3s">🚚 Send finished goods back</h2>
+<p class="muted slide-up" style="--d:.32s">After you recycle, send the products you made. They appear in the shop once the admin receives them.</p>
+<div class="card slide-up" style="--d:.35s">
+    <form asp-controller="Business" asp-action="SendGoods" method="post" class="form">
+        <div>
+            <label for="goodId">Product</label>
+            <select id="goodId" name="goodId">@foreach (var g in Model.Goods) { <option value="@g.Id">@g.Name</option> }</select>
+        </div>
+        <div>
+            <label for="q2">Quantity</label>
+            <input id="q2" name="quantity" type="number" min="1" value="10">
+        </div>
+        <div><button class="btn">Send finished goods</button></div>
+    </form>
+</div>
+<div class="card tablecard slide-up" style="--d:.38s;margin-top:14px">
+<table>
+    <thead><tr><th>Date</th><th>Product</th><th>Quantity</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Shipments)
+    {
+        <tr>
+            <td>@s.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td>@s.FinishedGood!.Name</td>
+            <td>@s.Quantity</td>
+            <td>@if (s.Received) { <span class="chip collected">In the shop</span> } else { <span class="chip pending">Waiting for admin</span> }</td>
+        </tr>
+    }
+    @if (!Model.Shipments.Any()) { <tr><td colspan="4" class="muted">Nothing sent yet.</td></tr> }
+    </tbody>
+</table>
+</div>
+
+@* ── Inventory Modal ── *@
+<div id="stockModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon">⚠️</div>
+        <h2 id="modalTitle" class="modal-title">Not enough stock</h2>
+        <p id="modalMsg" class="modal-msg"></p>
+        <div class="modal-actions">
+            <button id="modalAccept" class="btn">✅ Accept &amp; send</button>
+            <button id="modalDecline" class="btn ghost">No thanks</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    // ── Live stock preview ──
+    var sel = document.getElementById('materialId');
+    var qIn = document.getElementById('quantity');
+    var uIn = document.getElementById('unit');
+    var preview = document.getElementById('stockPreview');
+
+    function updatePreview() {
+        var opt = sel.selectedOptions[0];
+        var stock = parseFloat(opt.dataset.stock) || 0;
+        var qty = parseFloat(qIn.value) || 0;
+        var kg = uIn.value === 'ton' ? qty * 1000 : qty;
+        if (kg <= 0) { preview.innerHTML = ''; return; }
+        if (stock >= kg) {
+            preview.innerHTML = '<span class="preview ok">✅ ' + stock.toLocaleString() + ' kg in stock — your request will be sent directly to admin.</span>';
+        } else if (stock > 0) {
+            preview.innerHTML = '<span class="preview warn">⚠️ Only ' + stock.toLocaleString() + ' kg available. You\'ll be asked to confirm before sending.</span>';
+        } else {
+            preview.innerHTML = '<span class="preview err">❌ Out of stock. Your request will go on the waiting list.</span>';
+        }
+    }
+    sel.addEventListener('change', updatePreview);
+    qIn.addEventListener('input', updatePreview);
+    uIn.addEventListener('change', updatePreview);
+    updatePreview();
+
+    // ── Modal logic ──
+    var modal = document.getElementById('stockModal');
+    var modalMsg = document.getElementById('modalMsg');
+    var modalAccept = document.getElementById('modalAccept');
+    var modalDecline = document.getElementById('modalDecline');
+    var pendingData = null;
+
+    function showModal(msg, acceptLabel, onAccept) {
+        modalMsg.textContent = msg;
+        modalAccept.textContent = acceptLabel;
+        modal.hidden = false;
+        requestAnimationFrame(function () { modal.classList.add('visible'); });
+        modalAccept.onclick = function () { hideModal(); onAccept(); };
+        modalDecline.onclick = hideModal;
+        modal.addEventListener('click', function bgClick(e) {
+            if (e.target === modal) { hideModal(); modal.removeEventListener('click', bgClick); }
+        });
+        document.addEventListener('keydown', function esc(e) {
+            if (e.key === 'Escape') { hideModal(); document.removeEventListener('keydown', esc); }
+        });
+    }
+
+    function hideModal() {
+        modal.classList.remove('visible');
+        setTimeout(function () { modal.hidden = true; }, 280);
+    }
+
+    // ── Form intercept ──
+    document.getElementById('reqForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var materialId = sel.value;
+        var quantity = qIn.value;
+        var unit = uIn.value;
+        var stock = parseFloat(sel.selectedOptions[0].dataset.stock) || 0;
+        var matName = sel.selectedOptions[0].dataset.name;
+        var kg = unit === 'ton' ? parseFloat(quantity) * 1000 : parseFloat(quantity);
+
+        if (stock >= kg || stock <= 0) {
+            // Sufficient stock or zero stock → submit normally (no modal needed)
+            submitRequest(materialId, quantity, unit, false);
+        } else {
+            // Partial — show modal BEFORE saving anything
+            var avail = stock >= 1000 ? (stock / 1000).toFixed(2) + ' ton' : stock.toLocaleString() + ' kg';
+            var asked = kg >= 1000 ? (kg / 1000).toFixed(2) + ' ton' : kg.toLocaleString() + ' kg';
+            showModal(
+                'You asked for ' + asked + ' of ' + matName + ', but only ' + avail + ' is available right now. Do you want to accept this amount and continue?',
+                '✅ Accept ' + avail + ' & send',
+                function () { submitRequest(materialId, quantity, unit, true); }
+            );
+        }
+    });
+
+    function submitRequest(materialId, quantity, unit, acceptPartial) {
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = '/Business/NewRequest';
+        // copy antiforgery token from any existing form on the page
+        var anyToken = document.querySelector('form input[name="__RequestVerificationToken"]');
+        if (anyToken) {
+            var t = document.createElement('input');
+            t.type = 'hidden'; t.name = '__RequestVerificationToken'; t.value = anyToken.value;
+            form.appendChild(t);
+        }
+        [['materialId', materialId], ['quantity', quantity], ['unit', unit], ['acceptPartial', acceptPartial ? 'true' : 'false']].forEach(function (p) {
+            var i = document.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; form.appendChild(i);
+        });
+        document.body.appendChild(form);
+        form.submit();
+    }
+})();
+</script>

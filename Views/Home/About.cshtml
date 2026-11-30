@@ -1,0 +1,114 @@
+@model AboutVm
+@using System.Globalization
+@{ ViewData["Title"] = "About TADWEERK"; }
+
+<section class="about-hero">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <div>
+        <span class="pill fade-in">🌱 Our story &amp; mission</span>
+        <h1 class="fade-in" style="margin-top:14px;--d:.1s">Turning everyday waste into <span style="color:var(--g)">real value</span></h1>
+        <p class="muted fade-in" style="font-size:1.08rem;max-width:560px;margin-top:14px;--d:.2s">TADWEERK is a circular recycling platform that connects homes, shops, collectors, delivery people and recycling factories, so nothing useful goes to waste. We are the intermediary: you hand over your materials, our partner company recycles them, and the new products come back to you.</p>
+        <div class="row fade-in" style="--d:.3s">
+            <a class="btn big" asp-controller="Account" asp-action="Register">Join TADWEERK</a>
+            <a class="btn big ghost" asp-controller="Shop" asp-action="Index">Visit the shop →</a>
+        </div>
+    </div>
+    <div class="collage fade-in" style="--d:.2s">
+        <figure class="p1"><img src="~/images/products/gift-boxes.jpg" alt="Gift boxes from recycled paper" loading="lazy"></figure>
+        <figure class="p2"><img src="~/images/products/tote-bag.jpg" alt="Tote bag from recycled plastic" loading="lazy"></figure>
+        <figure class="p3"><img src="~/images/products/glass-vase.jpg" alt="Vase from recycled glass" loading="lazy"></figure>
+        <figure class="p4"><img src="~/images/products/notebook.jpg" alt="Notebook from recycled paper" loading="lazy"></figure>
+    </div>
+</section>
+
+<div class="statband">
+    <div class="s"><b data-count="@Model.TotalKg.ToString("0.##", CultureInfo.InvariantCulture)" data-decimals="1">0</b><span>kg of materials collected</span></div>
+    <div class="s"><b data-count="@Model.Pickups">0</b><span>pickups completed</span></div>
+    <div class="s"><b data-count="@Model.Recyclers">0</b><span>recyclers &amp; companies</span></div>
+    <div class="s"><b data-count="@Model.GoodsDelivered">0</b><span>finished goods delivered</span></div>
+</div>
+
+<h2 class="section-title">🌍 Why recycling matters</h2>
+<div class="facts">
+    <div class="card fact">
+        <div class="big" data-count="95" data-suffix="%">0</div>
+        <h3 style="margin-top:8px">Less energy for aluminium</h3>
+        <p class="muted">Making aluminium from recycled metal can use up to 95% less energy than making it from raw ore.</p>
+    </div>
+    <div class="card fact">
+        <div class="big">∞</div>
+        <h3 style="margin-top:8px">Glass can be reborn again and again</h3>
+        <p class="muted">Glass can be melted and remade over and over without losing its quality, so a jar can become a new jar.</p>
+    </div>
+    <div class="card fact">
+        <div class="big">100s</div>
+        <h3 style="margin-top:8px">of years for plastic to break down</h3>
+        <p class="muted">Plastic bottles stay in nature for hundreds of years. Collecting them keeps them out of streets, rivers and the sea.</p>
+    </div>
+</div>
+
+<div class="band" style="margin-top:36px">
+    <img src="~/images/hero.jpg" alt="" loading="lazy">
+    <div class="in-band">
+        <h2>Nothing useful should go to waste</h2>
+        <p>Old electronics hold metals that can be recovered. Paper becomes notebooks and lamps. Glass becomes vases and jars. Every kilo you hand over becomes coins for you and raw material for something new.</p>
+    </div>
+</div>
+
+<h2 class="section-title">🔄 The complete cycle</h2>
+<div class="cycle-wrap">
+    <div>
+        <svg class="cycle-svg" viewBox="0 0 460 460" role="img" aria-label="The TADWEERK cycle: homes and shops, collection, partner factory, shop, delivery">
+        <circle class="orbit" cx="230" cy="230" r="150" fill="none" stroke="#1F7A4D" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+        <g class="spin-slow"><circle cx="380" cy="230" r="7" fill="#F5A524"/><circle cx="155" cy="360" r="7" fill="#F5A524"/><circle cx="155" cy="100" r="7" fill="#F5A524"/></g>
+        <circle cx="230" cy="230" r="62" fill="#E8F5EE"/><image href="/images/logo.svg" x="200" y="190" width="60" height="60"/><text x="230" y="272" text-anchor="middle" font-size="13" font-weight="800" fill="#17613D" letter-spacing="2">TADWEERK</text>
+        <g class="node-g"><circle cx="230.0" cy="80.0" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="230.0" y="90.0" text-anchor="middle" font-size="30">🏠</text></g>
+        <text x="230.0" y="26.0" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Homes &amp; shops</text>
+        <g class="node-g"><circle cx="372.7" cy="183.6" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="372.7" y="193.6" text-anchor="middle" font-size="30">🚐</text></g>
+        <text x="427.8" y="169.7" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Collection</text>
+        <g class="node-g"><circle cx="318.2" cy="351.4" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="318.2" y="361.4" text-anchor="middle" font-size="30">🏭</text></g>
+        <text x="352.3" y="402.3" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Partner factory</text>
+        <g class="node-g"><circle cx="141.8" cy="351.4" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="141.8" y="361.4" text-anchor="middle" font-size="30">🛍️</text></g>
+        <text x="107.7" y="402.3" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Shop</text>
+        <g class="node-g"><circle cx="87.3" cy="183.6" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="87.3" y="193.6" text-anchor="middle" font-size="30">🚚</text></g>
+        <text x="32.2" y="169.7" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Delivery</text>
+        </svg>
+    </div>
+    <div class="cycle-list">
+        <div class="item"><div class="ico">🏠</div><div><h3>1. You hand over</h3><p class="muted">Homes and shops request a pickup. Do not know the weight? Pick the items and the system estimates it.</p></div></div>
+        <div class="item"><div class="ico">🚐</div><div><h3>2. A collector weighs</h3><p class="muted">The collector confirms the real weight at your door and you receive coins.</p></div></div>
+        <div class="item"><div class="ico">🏭</div><div><h3>3. The partner recycles</h3><p class="muted">Partner factories request materials from our stock and make new products.</p></div></div>
+        <div class="item"><div class="ico">🛍️</div><div><h3>4. Products return to the shop</h3><p class="muted">Customers who are logged in order with coins, vouchers or cash on delivery.</p></div></div>
+        <div class="item"><div class="ico">🚚</div><div><h3>5. A delivery person delivers</h3><p class="muted">A dedicated delivery person brings the order to your saved address, and you confirm receipt.</p></div></div>
+    </div>
+</div>
+
+<h2 class="section-title">♻️ What we collect</h2>
+<div class="mats">
+    <div class="mat"><span class="e">♻️</span><h3>Plastic</h3><small>Bottles, containers, crates</small></div>
+    <div class="mat"><span class="e">📄</span><h3>Paper</h3><small>Newspapers, books, cardboard</small></div>
+    <div class="mat"><span class="e">🫙</span><h3>Glass</h3><small>Bottles and jars</small></div>
+    <div class="mat"><span class="e">⚙️</span><h3>Metal</h3><small>Cans, pots, scrap</small></div>
+    <div class="mat"><span class="e">🔌</span><h3>Electronics</h3><small>Phones, chargers, small appliances</small></div>
+</div>
+
+<h2 class="section-title">👥 Who is part of TADWEERK</h2>
+<div class="grid3">
+    <div class="card hoverable"><div style="font-size:2rem">👤</div><h3>Customers</h3><p class="muted">Recycle, earn coins, turn them into vouchers, and shop finished goods.</p></div>
+    <div class="card hoverable"><div style="font-size:2rem">🏢</div><h3>Companies</h3><p class="muted">Sell larger quantities such as half a ton of plastic.</p></div>
+    <div class="card hoverable"><div style="font-size:2rem">🏭</div><h3>Partner factories</h3><p class="muted">Request materials by quantity, see availability instantly, and send finished goods back.</p></div>
+    <div class="card hoverable"><div style="font-size:2rem">🚐</div><h3>Collectors</h3><p class="muted">Pick up materials and confirm the real weight.</p></div>
+    <div class="card hoverable"><div style="font-size:2rem">🚚</div><h3>Delivery team</h3><p class="muted">Deliver finished goods to customers and close the loop.</p></div>
+    <div class="card hoverable"><div style="font-size:2rem">🛡️</div><h3>Admin</h3><p class="muted">Approves requests, assigns collectors and delivery people, and keeps stock in balance.</p></div>
+</div>
+
+<div class="card" style="margin-top:36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(135deg,#E8F5EE,#F4F8F6)">
+    <div>
+        <h3 style="font-size:1.25rem">Ready to be part of the cycle?</h3>
+        <p class="muted" style="margin-top:4px">Start recycling to earn coins, or browse our recycled finished goods.</p>
+    </div>
+    <div class="row" style="margin-top:0">
+        <a class="btn" asp-controller="Account" asp-action="Register">Join TADWEERK</a>
+        <a class="btn ghost" asp-controller="Shop" asp-action="Index">Visit the shop →</a>
+    </div>
+</div>

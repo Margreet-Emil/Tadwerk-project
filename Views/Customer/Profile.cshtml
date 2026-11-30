@@ -1,0 +1,18 @@
+@model AppUser
+@{ ViewData["Title"] = "My address & phone"; }
+
+<div class="page-header fade-in">
+    <span class="pill">📍 My details</span>
+    <h1>Your address &amp; phone</h1>
+    <p class="muted">Saved once and used for every order and pickup, so the delivery person and the collector always reach the right door.</p>
+</div>
+
+<div class="card authcard" style="max-width:560px;margin:24px 0">
+    <form asp-controller="Customer" asp-action="Profile" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">
+        <div><label for="fullName">Full name</label><input id="fullName" name="fullName" value="@Model.FullName" required></div>
+        <div><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" value="@Model.Phone" placeholder="01xxxxxxxxx" required></div>
+        <div><label for="address">Full address</label><textarea id="address" name="address" rows="3" placeholder="Street, building, floor, area, city" required>@Model.Address</textarea></div>
+        <button class="btn big">Save</button>
+    </form>
+</div>

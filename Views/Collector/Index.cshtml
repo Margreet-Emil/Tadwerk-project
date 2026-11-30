@@ -1,0 +1,34 @@
+@model CollectorVm
+@using System.Globalization
+@{ ViewData["Title"] = "My pickups"; }
+
+<div class="page-header fade-in">
+    <span class="pill">🚐 Collector Dashboard</span>
+    <h1>My pickups</h1>
+    <p class="muted">Collect recyclable materials from customers and confirm the real weight. Delivering finished goods is done by the delivery team.</p>
+</div>
+
+<h2 class="section-title slide-up" style="--d:.05s">♻️ Material pickups to collect</h2>
+<div class="card tablecard slide-up" style="--d:.08s">
+<table>
+    <thead><tr><th>Customer</th><th>Material</th><th>They said</th><th>Address</th><th>Confirm weight</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Pickups)
+    {
+        <tr>
+            <td><strong>@r.User!.FullName</strong></td>
+            <td>@r.Material!.Name</td>
+            <td>@(r.InputMode == "Count" ? $"{r.Count} bottles x {r.BottleLiters} L" : r.InputMode == "Item" ? $"{r.Count} x {r.ItemName} (about {Fmt.Kg(r.EstimatedKg)})" : Fmt.Kg(r.EstimatedKg))</td>
+            <td>@r.Address</td>
+            <td>
+                <form asp-controller="Collector" asp-action="Confirm" asp-route-id="@r.Id" method="post" class="inline">
+                    <input type="number" name="actualKg" step="0.01" min="0.01" value="@r.EstimatedKg.ToString(CultureInfo.InvariantCulture)" aria-label="Collected weight in kg">
+                    <button class="btn small">✅ Confirm kg</button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (!Model.Pickups.Any()) { <tr><td colspan="5" class="muted" style="text-align:center;padding:28px">No pickups assigned to you right now.</td></tr> }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,288 @@
+@model CustomerVm
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "My wallet";
+    var items = ItemCatalog.All.Select(i => new { key = i.Key, material = i.Material, name = i.Name, kg = i.Kg });
+    var itemsJson = JsonSerializer.Serialize(items);
+
+    // everything the customer can still review
+    var toReviewOrders = Model.Purchases.Where(p => p.Status == OrderStatus.Confirmed && !Model.ReviewedPurchaseIds.Contains(p.Id)).ToList();
+    var toReviewPickups = Model.Requests.Where(r => r.Status == PickupStatus.Collected && !Model.ReviewedPickupIds.Contains(r.Id)).ToList();
+    var promptOrder = Model.PromptPurchaseId == null ? null : Model.Purchases.FirstOrDefault(p => p.Id == Model.PromptPurchaseId);
+}
+
+<div class="page-header fade-in">
+    <span class="pill">👤 My Wallet</span>
+    <h1>Hello, @Model.User.FullName 👋</h1>
+    <p class="muted">You earn coins for what you recycle, turn them into vouchers, and get finished goods delivered to your door.</p>
+</div>
+
+@if (!Model.User.HasDeliveryProfile)
+{
+    <div class="card addr-card" style="margin-top:20px;background:#FFFBF2;border-color:var(--amber)">
+        <div style="display:flex;gap:14px;align-items:center"><div class="pin">📍</div><div><strong>Add your phone and address</strong><div class="muted" style="font-size:.92rem">Needed once, to order finished goods and to request pickups.</div></div></div>
+        <a class="btn" asp-controller="Customer" asp-action="Profile">Add details</a>
+    </div>
+}
+
+<div class="grid3" style="margin-top:20px">
+    <div class="card stat hoverable">
+        <span class="muted">🪙 Coins</span>
+        <strong class="num green" data-count="@Model.User.Coins">0</strong>
+        <form asp-controller="Customer" asp-action="ConvertVoucher" method="post" class="inline">
+            <input type="number" name="vouchers" min="1" value="1" aria-label="Vouchers to get" style="width:70px">
+            <button class="btn ghost small">Get voucher (@Rates.VoucherCoins coins each)</button>
+        </form>
+    </div>
+    <div class="card stat hoverable">
+        <span class="muted">🎟️ Vouchers</span>
+        <strong class="num" data-count="@Model.User.Vouchers">0</strong>
+        <span class="muted" style="font-size:.88rem">1 voucher = @Rates.VoucherCoins coins in the shop.</span>
+    </div>
+    <div class="card stat hoverable">
+        <span class="muted">📍 Delivery details</span>
+        @if (Model.User.HasDeliveryProfile)
+        {
+            <span style="font-weight:600">@Model.User.Address</span>
+            <span class="muted">📞 @Model.User.Phone</span>
+            <a class="btn ghost small" asp-controller="Customer" asp-action="Profile">Edit</a>
+        }
+        else
+        {
+            <span class="muted">Not added yet.</span>
+            <a class="btn small" asp-controller="Customer" asp-action="Profile">Add details</a>
+        }
+    </div>
+</div>
+
+@if (toReviewOrders.Any() || toReviewPickups.Any())
+{
+    <h2 class="section-title">⭐ How was your experience?</h2>
+    <div class="grid2">
+    @foreach (var o in toReviewOrders)
+    {
+        <div class="review-banner">
+            <div style="flex:1;min-width:180px"><strong>@o.FinishedGood!.Name</strong><div class="muted" style="font-size:.88rem">You received this order. Tell us what you think.</div></div>
+            <details class="reviewbox">
+                <summary class="btn small">Write a review</summary>
+                <form asp-controller="Customer" asp-action="AddReview" method="post">
+                    <input type="hidden" name="purchaseId" value="@o.Id">
+                    <div class="rate">
+                        @for (var v = 5; v >= 1; v--) { <input type="radio" id="ro@(o.Id)-@v" name="rating" value="@v" checked="@(v == 5)"><label for="ro@(o.Id)-@v" title="@v stars">★</label> }
+                    </div>
+                    <input name="comment" placeholder="Quality, delivery, anything..." maxlength="400" required>
+                    <button class="btn small">Send review</button>
+                </form>
+            </details>
+        </div>
+    }
+    @foreach (var r in toReviewPickups)
+    {
+        <div class="review-banner">
+            <div style="flex:1;min-width:180px"><strong>@r.Material!.Name pickup · @Fmt.Kg(r.ActualKg ?? r.EstimatedKg)</strong><div class="muted" style="font-size:.88rem">Collected. How was the collector and the process?</div></div>
+            <details class="reviewbox">
+                <summary class="btn small">Write a review</summary>
+                <form asp-controller="Customer" asp-action="AddReview" method="post">
+                    <input type="hidden" name="pickupId" value="@r.Id">
+                    <div class="rate">
+                        @for (var v = 5; v >= 1; v--) { <input type="radio" id="rp@(r.Id)-@v" name="rating" value="@v" checked="@(v == 5)"><label for="rp@(r.Id)-@v" title="@v stars">★</label> }
+                    </div>
+                    <input name="comment" placeholder="Punctuality, weighing, coins..." maxlength="400" required>
+                    <button class="btn small">Send review</button>
+                </form>
+            </details>
+        </div>
+    }
+    </div>
+}
+
+<h2 class="section-title">📮 New pickup request</h2>
+<p class="muted">Not sure how much it weighs? No problem. Choose <strong>"I don't know the weight"</strong>, pick the items and how many you have, and we estimate it. The collector weighs the real amount and your coins are paid on the real weight.@(Model.User.IsCompany ? " Companies can enter large weights in kg." : "")</p>
+<div class="card">
+    <form asp-controller="Customer" asp-action="NewPickup" method="post" id="pf">
+        <div class="seg">
+            <label><input type="radio" name="mode" value="Item" checked> 🤷 I don't know the weight (pick items)</label>
+            <label><input type="radio" name="mode" value="Count"> 🧴 Bottles by count</label>
+            <label><input type="radio" name="mode" value="Weight"> ⚖️ I know the weight (kg)</label>
+        </div>
+        <div class="form">
+            <div>
+                <label for="materialId">Material</label>
+                <select id="materialId" name="materialId">
+                    @foreach (var m in Model.Materials)
+                    {
+                        <option value="@m.Id" data-name="@m.Name" data-coins="@m.CoinsPerKg" data-kpl="@m.KgPerLiter.ToString(CultureInfo.InvariantCulture)">@Fmt.MaterialIcon(m.Name) @m.Name (@m.CoinsPerKg coins per kg)</option>
+                    }
+                </select>
+            </div>
+            <div class="itemFields">
+                <label for="itemKey">What do you have?</label>
+                <select id="itemKey" name="itemKey"></select>
+            </div>
+            <div class="itemFields">
+                <label for="itemCount">How many</label>
+                <input id="itemCount" name="itemCount" type="number" min="1" value="1">
+            </div>
+            <div class="countFields" hidden>
+                <label for="liters">Size on each bottle (L)</label>
+                <input id="liters" name="liters" type="number" step="0.1" min="0.1" value="1">
+            </div>
+            <div class="countFields" hidden>
+                <label for="count">How many bottles</label>
+                <input id="count" name="count" type="number" min="1" value="5">
+            </div>
+            <div class="weightFields" hidden>
+                <label for="kg">Weight (kg)</label>
+                <input id="kg" name="kg" type="number" step="0.1" min="0.1">
+            </div>
+            <div>
+                <label for="address">Pickup address</label>
+                <input id="address" name="address" value="@Model.User.Address" placeholder="Street, area, city">
+            </div>
+        </div>
+        <div class="est" id="est"></div>
+        <p style="margin:18px 0 0"><button class="btn">Send request 📮</button></p>
+    </form>
+</div>
+
+<h2 class="section-title">📋 My requests</h2>
+<div class="card tablecard">
+<table>
+    <thead><tr><th>Date</th><th>Material</th><th>You entered</th><th>Status</th><th>Coins</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Requests)
+    {
+        <tr>
+            <td>@r.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td>@r.Material!.Name</td>
+            <td>@(r.InputMode == "Count" ? $"{r.Count} bottles x {r.BottleLiters} L (about {Fmt.Kg(r.EstimatedKg)})" : r.InputMode == "Item" ? $"{r.Count} x {r.ItemName} (about {Fmt.Kg(r.EstimatedKg)})" : Fmt.Kg(r.EstimatedKg))</td>
+            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+            <td>@(r.Status == PickupStatus.Collected ? "+" + r.CoinsAwarded : "—")</td>
+        </tr>
+    }
+    @if (!Model.Requests.Any()) { <tr><td colspan="5" class="muted">No requests yet.</td></tr> }
+    </tbody>
+</table>
+</div>
+
+<h2 class="section-title">🎁 My orders (Finished goods)</h2>
+<div class="card tablecard">
+<table>
+    <thead><tr><th>Date</th><th>Item</th><th>Paid with</th><th>Progress</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Purchases)
+    {
+        var stage = p.Status switch
+        {
+            OrderStatus.Pending => 0,
+            OrderStatus.Assigned => 1,
+            OrderStatus.OutForDelivery => 2,
+            OrderStatus.Delivered => 3,
+            OrderStatus.Confirmed => 4,
+            _ => -1
+        };
+        <tr>
+            <td>@p.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
+            <td><strong>@p.FinishedGood!.Name</strong></td>
+            <td>@p.Amount @(p.PaidWith == "Cash" ? "EGP (Cash)" : p.PaidWith.ToLower())</td>
+            <td>
+            @if (stage < 0)
+            {
+                <span class="chip cancelled">@Fmt.Label(p.Status)</span>
+            }
+            else
+            {
+                <div class="track" title="@Fmt.Label(p.Status)">
+                    @for (var i = 0; i < 5; i++)
+                    {
+                        var cls = stage == 4 || i < stage ? "done" : i == stage ? "now" : "";
+                        <span class="st @cls">@(cls == "done" ? "✓" : "")</span>
+                        if (i < 4) { <span class="ln @(stage == 4 || i < stage ? "done" : "")"></span> }
+                    }
+                </div>
+                <div class="track-labels"><span>Placed</span><span>Assigned</span><span>On the way</span><span>Delivered</span><span>Received</span></div>
+                if (p.Delivery != null && stage >= 1 && stage <= 3) { <div class="muted" style="font-size:.8rem;margin-top:4px">🚚 @p.Delivery.FullName</div> }
+            }
+            </td>
+            <td>
+            @if (p.Status == OrderStatus.Delivered)
+            {
+                <form asp-controller="Customer" asp-action="ConfirmOrder" asp-route-id="@p.Id" method="post">
+                    <button class="btn small">✅ Confirm receipt</button>
+                </form>
+            }
+            else if (p.Status == OrderStatus.Confirmed)
+            {
+                <span class="muted">Completed ✅</span>
+            }
+            </td>
+        </tr>
+    }
+    @if (!Model.Purchases.Any()) { <tr><td colspan="5" class="muted">Nothing yet. <a asp-controller="Shop" asp-action="Index">Check the shop →</a></td></tr> }
+    </tbody>
+</table>
+</div>
+
+@if (promptOrder != null)
+{
+    <div class="modal-backdrop" data-autoopen data-confetti role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+        <div class="modal-box">
+            <div class="modal-icon">🎉</div>
+            <div class="modal-title" id="rvTitle">Enjoy your @(promptOrder.FinishedGood!.Name)!</div>
+            <p class="modal-msg">Let's review it. A few words help other customers and our partner factory.</p>
+            <form asp-controller="Customer" asp-action="AddReview" method="post" style="display:grid;gap:12px;justify-items:center">
+                <input type="hidden" name="purchaseId" value="@promptOrder.Id">
+                <div class="rate">
+                    @for (var v = 5; v >= 1; v--) { <input type="radio" id="rm-@v" name="rating" value="@v" checked="@(v == 5)"><label for="rm-@v" title="@v stars">★</label> }
+                </div>
+                <input name="comment" placeholder="What did you like?" maxlength="400" required style="max-width:340px">
+                <div class="modal-actions">
+                    <button class="btn">Send review</button>
+                    <button type="button" class="btn ghost" data-close>Maybe later</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<script>
+(function () {
+    var ITEMS = @Html.Raw(itemsJson);
+    var f = document.getElementById('pf'), sel = f.materialId, est = document.getElementById('est'), itemSel = document.getElementById('itemKey');
+    function mode() { return f.querySelector('input[name=mode]:checked').value; }
+    function matName() { return sel.selectedOptions[0].dataset.name; }
+    function fillItems() {
+        var keep = itemSel.value, name = matName();
+        itemSel.innerHTML = '';
+        ITEMS.filter(function (i) { return i.material === name; }).forEach(function (i) {
+            var o = document.createElement('option');
+            o.value = i.key; o.textContent = i.name + ' (about ' + i.kg + ' kg each)'; o.dataset.kg = i.kg;
+            itemSel.appendChild(o);
+        });
+        if (keep) itemSel.value = keep;
+    }
+    function calc() {
+        var o = sel.selectedOptions[0], coins = +o.dataset.coins, kpl = +o.dataset.kpl, kg = 0, m = mode();
+        if (m === 'Count') { kg = (+f.count.value || 0) * (+f.liters.value || 0) * kpl; }
+        else if (m === 'Item') { var io = itemSel.selectedOptions[0]; kg = io ? (+f.itemCount.value || 0) * (+io.dataset.kg) : 0; }
+        else { kg = +f.kg.value || 0; }
+        est.textContent = kg > 0 ? '🪙 About ' + kg.toFixed(2) + ' kg = about ' + Math.floor(kg * coins) + ' coins. The collector weighs the real amount and confirms it.' : '';
+    }
+    function sync() {
+        var m = mode();
+        f.querySelectorAll('.itemFields').forEach(function (d) { d.hidden = m !== 'Item'; });
+        f.querySelectorAll('.countFields').forEach(function (d) { d.hidden = m !== 'Count'; });
+        f.querySelectorAll('.weightFields').forEach(function (d) { d.hidden = m !== 'Weight'; });
+        for (var i = 0; i < sel.options.length; i++) { sel.options[i].disabled = m === 'Count' && +sel.options[i].dataset.kpl <= 0; }
+        if (sel.selectedOptions[0].disabled) {
+            for (var j = 0; j < sel.options.length; j++) { if (!sel.options[j].disabled) { sel.value = sel.options[j].value; break; } }
+        }
+        fillItems(); calc();
+    }
+    sel.addEventListener('change', function () { fillItems(); calc(); });
+    f.addEventListener('input', calc);
+    f.querySelectorAll('input[name=mode]').forEach(function (m) { m.addEventListener('change', sync); });
+    sync();
+})();
+</script>
