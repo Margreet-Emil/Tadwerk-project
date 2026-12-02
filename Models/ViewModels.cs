@@ -34,12 +34,22 @@ public class ShopVm
 public class AdminVm
 {
     public List<PickupRequest> Pickups { get; set; } = new();
+    public List<AppUser> Customers { get; set; } = new();
     public List<AppUser> Collectors { get; set; } = new();
     public List<AppUser> DeliveryStaff { get; set; } = new();
+    public List<AppUser> Businesses { get; set; } = new();
     public List<BusinessRequest> BizRequests { get; set; } = new();
     public List<Shipment> Shipments { get; set; } = new();
     public List<Material> Materials { get; set; } = new();
     public List<Purchase> Orders { get; set; } = new();
+}
+public class AdminUserDetailsVm
+{
+    public AppUser User { get; set; } = null!;
+    public List<PickupRequest> Pickups { get; set; } = new();
+    public List<Purchase> Orders { get; set; } = new();
+    public List<BusinessRequest> BizRequests { get; set; } = new();
+    public List<Shipment> Shipments { get; set; } = new();
 }
 public class CollectorVm
 {

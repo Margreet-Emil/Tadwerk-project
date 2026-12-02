@@ -1,114 +1,169 @@
 @model AboutVm
 @using System.Globalization
-@{ ViewData["Title"] = "About TADWEERK"; }
+@{
+    ViewData["Title"] = "About TADWEERK";
+    ViewData["FullWidth"] = true;
+}
 
-<section class="about-hero">
-    <span class="blob b1"></span><span class="blob b2"></span>
-    <div>
-        <span class="pill fade-in">🌱 Our story &amp; mission</span>
-        <h1 class="fade-in" style="margin-top:14px;--d:.1s">Turning everyday waste into <span style="color:var(--g)">real value</span></h1>
-        <p class="muted fade-in" style="font-size:1.08rem;max-width:560px;margin-top:14px;--d:.2s">TADWEERK is a circular recycling platform that connects homes, shops, collectors, delivery people and recycling factories, so nothing useful goes to waste. We are the intermediary: you hand over your materials, our partner company recycles them, and the new products come back to you.</p>
-        <div class="row fade-in" style="--d:.3s">
-            <a class="btn big" asp-controller="Account" asp-action="Register">Join TADWEERK</a>
-            <a class="btn big ghost" asp-controller="Shop" asp-action="Index">Visit the shop →</a>
+<style>
+    main > header, main > section { animation: none; }
+    .ab-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; position: relative; }
+    .ab-hero { position: relative; overflow: hidden; text-align: center; padding: 5rem 0 4rem; margin-top: -1.5rem; }
+    .ab-blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; animation: tw-float 12s ease-in-out infinite; pointer-events: none; }
+    .ab-b1 { width: 340px; height: 340px; background: #a5d6a7; top: -110px; left: -80px; } .ab-b2 { width: 280px; height: 280px; background: #c5e1a5; top: 20px; right: -80px; animation-delay: -5s; }
+    .ab-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--g); font-size: .875rem; font-weight: 600; }
+    .ab-h1 { font-size: clamp(2.2rem, 5.5vw, 3.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; margin: 1.3rem auto 1rem; max-width: 820px; }
+    .ab-grad { background: linear-gradient(90deg, #1b5e20, #43a047, #9ccc65, #1b5e20); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: tw-shine 5s linear infinite; }
+    .ab-lead { color: var(--muted); font-size: 1.15rem; max-width: 660px; margin: 0 auto; }
+    .ab-sec { padding: 4rem 0; } .ab-alt { background: #fff; border-block: 1px solid var(--line); }
+    .ab-h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; text-align: center; margin: 0 0 .5rem; }
+    .ab-sub { color: var(--muted); text-align: center; max-width: 620px; margin: 0 auto 2.2rem; }
+    .ab-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .ab-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 1.6rem; box-shadow: 0 8px 28px rgba(0,0,0,.05); transition: transform .3s, box-shadow .3s, border-color .3s; }
+    .ab-card:hover { transform: translateY(-8px); box-shadow: 0 22px 46px rgba(46,125,50,.18); border-color: var(--g3); }
+    .ab-ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--soft); color: var(--g); font-size: 1.4rem; margin-bottom: 1rem; transition: transform .4s, background-color .3s, color .3s; }
+    .ab-card:hover .ab-ico { transform: rotate(-10deg) scale(1.15); background: var(--g); color: #fff; }
+    .ab-card h3 { font-size: 1.1rem; font-weight: 700; margin: 0 0 .4rem; } .ab-card p { color: var(--muted); margin: 0; font-size: .95rem; }
+    .ab-split { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .ab-img { position: relative; height: 380px; border-radius: 26px; overflow: hidden; background: linear-gradient(135deg, #c8e6c9, #81c784); box-shadow: 0 24px 60px rgba(27,94,32,.22); display: grid; place-items: center; }
+    .ab-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s; } .ab-img:hover img { transform: scale(1.07); }
+    .ab-img .ph { font-size: 4rem; color: rgba(27,94,32,.45); }
+    .ab-split h2 { text-align: left; } .ab-split p { color: var(--muted); }
+    .ab-list { list-style: none; padding: 0; margin: 1rem 0 0; } .ab-list li { display: flex; gap: .6rem; margin-bottom: .6rem; } .ab-list i { color: var(--g2); margin-top: .2rem; }
+    .ab-note { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 1.25rem; }
+    .ab-cta { text-align: center; padding: 4rem 1.25rem; margin: 0 0 3.5rem; border-radius: 28px; color: #fff; background: linear-gradient(120deg, #1b5e20, #2e7d32, #43a047, #2e7d32); background-size: 300% 100%; animation: tw-shine 10s ease infinite; }
+    .ab-cta h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 800; margin: 0 0 .5rem; } .ab-cta p { color: #d9f0da; }
+    .ab-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .8rem 1.6rem; border-radius: 14px; font-weight: 600; background: #fff; color: var(--g); text-decoration: none; transition: transform .2s, box-shadow .2s; } .ab-btn:hover { color: var(--g); transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.2); }
+
+    .ab-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 3rem; }
+    .ab-strip .ab-img { height: 220px; }
+    .ab-sec h3.ab-h3 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .4rem; }
+    .ab-text p { color: var(--muted); font-size: 1.05rem; }
+    .ab-split > div { min-width: 0; } .ab-split.rev .ab-img { order: 2; }
+    .ab-steps { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); counter-reset: st; }
+    .ab-steps .ab-card::before { counter-increment: st; content: counter(st); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--g); color: #fff; font-weight: 700; margin-bottom: 1rem; animation: tw-pulse 2.4s infinite; }
+    .ab-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .ab-checks li { display: flex; gap: .7rem; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.2rem; transition: transform .3s, box-shadow .3s; }
+    .ab-checks li:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(46,125,50,.15); }
+    .ab-checks i { color: var(--g2); font-size: 1.2rem; margin-top: .1rem; }
+    .ab-quote { position: relative; overflow: hidden; border-radius: 28px; min-height: 340px; display: grid; place-items: center; text-align: center; padding: 3rem 1.5rem; color: #fff; background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+    .ab-quote img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+    .ab-quote > div { position: relative; max-width: 700px; } .ab-quote h2 { color: #fff; font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 800; }
+    .ab-quote p { color: #e3f4e4; font-size: 1.1rem; margin: 0; }
+    .ab-closing { text-align: center; color: var(--muted); max-width: 680px; margin: 2rem auto 0; font-size: 1.05rem; }
+    @@media (max-width: 860px) { .ab-split { grid-template-columns: 1fr; } .ab-split h2 { text-align: center; } .ab-strip { grid-template-columns: minmax(0, 1fr); } .ab-split.rev .ab-img { order: 0; } }
+</style>
+
+<header class="ab-hero">
+    <div class="ab-blob ab-b1" aria-hidden="true"></div><div class="ab-blob ab-b2" aria-hidden="true"></div>
+    <div class="ab-wrap">
+        <span class="ab-pill"><i class="bi bi-globe-europe-africa" aria-hidden="true"></i> About TADWEERK</span>
+        <h1 class="ab-h1">Turning Waste into Value, <span class="ab-grad">Building a Greener Future.</span></h1>
+        <p class="ab-lead">An innovative waste collection and recycling platform for individuals and businesses across Egypt.</p>
+        <div class="ab-strip" aria-hidden="true">
+            <div class="ab-img"><i class="bi bi-box-seam ph"></i><img src="/images/strip1.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/Cardboard_recycling_Zion.JPG?width=900" alt="" loading="lazy" onerror="twImgFail(this)" /></div>
+            <div class="ab-img"><i class="bi bi-recycle ph"></i><img src="/images/strip2.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/Amsterdam_recycling.jpg?width=900" alt="" loading="lazy" onerror="twImgFail(this)" /></div>
+            <div class="ab-img"><i class="bi bi-trash3 ph"></i><img src="/images/strip3.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/A_metal_container_for_recycling_paper.jpg?width=900" alt="" loading="lazy" onerror="twImgFail(this)" /></div>
         </div>
     </div>
-    <div class="collage fade-in" style="--d:.2s">
-        <figure class="p1"><img src="~/images/products/gift-boxes.jpg" alt="Gift boxes from recycled paper" loading="lazy"></figure>
-        <figure class="p2"><img src="~/images/products/tote-bag.jpg" alt="Tote bag from recycled plastic" loading="lazy"></figure>
-        <figure class="p3"><img src="~/images/products/glass-vase.jpg" alt="Vase from recycled glass" loading="lazy"></figure>
-        <figure class="p4"><img src="~/images/products/notebook.jpg" alt="Notebook from recycled paper" loading="lazy"></figure>
+</header>
+
+<section class="ab-sec">
+    <div class="ab-wrap ab-split">
+        <div class="ab-text rv">
+            <h2 class="ab-h2">Who We Are</h2>
+            <p>TADWEERK is an innovative waste collection and recycling platform designed to make waste management easier, more accessible, and more sustainable for individuals and businesses across Egypt.</p>
+            <p>Our mission is to reduce the environmental impact of solid waste by connecting households and businesses with waste collectors and partner recycling factories, helping recyclable materials find their way back into the production cycle.</p>
+            <p>We believe that a cleaner environment starts with simple actions, and technology can make those actions easier for everyone.</p>
+        </div>
+        <div class="ab-img rv" style="--d:.1s"><i class="bi bi-recycle ph" aria-hidden="true"></i><img src="/images/hero.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/Bridge_of_Don_Recycling_Centre.jpg?width=900" alt="A recycling facility" loading="lazy" onerror="twImgFail(this)" /></div>
     </div>
 </section>
 
-<div class="statband">
-    <div class="s"><b data-count="@Model.TotalKg.ToString("0.##", CultureInfo.InvariantCulture)" data-decimals="1">0</b><span>kg of materials collected</span></div>
-    <div class="s"><b data-count="@Model.Pickups">0</b><span>pickups completed</span></div>
-    <div class="s"><b data-count="@Model.Recyclers">0</b><span>recyclers &amp; companies</span></div>
-    <div class="s"><b data-count="@Model.GoodsDelivered">0</b><span>finished goods delivered</span></div>
-</div>
+<section class="ab-sec ab-alt">
+    <div class="ab-wrap">
+        <h2 class="ab-h2 rv">The Problem We Want to Solve</h2>
+        <p class="ab-sub rv" style="--d:.08s">Waste management is one of the major environmental challenges facing communities around the world, including Egypt. When solid waste is not properly collected, sorted, or disposed of, it can create serious problems.</p>
+        <div class="ab-split rev" style="margin-bottom:2.5rem">
+            <div class="ab-img rv"><i class="bi bi-cup-straw ph" aria-hidden="true"></i><img src="/images/problem.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/Collecting_plastic_bottle_caps_for_a_charity.jpg?width=900" alt="Plastic bottle caps collected for recycling" loading="lazy" onerror="twImgFail(this)" /></div>
+            <div class="ab-grid" style="grid-template-columns: minmax(0, 1fr)">
+                <div class="ab-card rv"><h3 class="ab-h3"><i class="bi bi-cloud-haze2 me-2 text-success" aria-hidden="true"></i>Environmental Pollution</h3><p>Improper waste disposal can contaminate soil and water and contribute to air pollution, affecting ecosystems and the quality of life in nearby communities.</p></div>
+                <div class="ab-card rv" style="--d:.08s"><h3 class="ab-h3"><i class="bi bi-cup-straw me-2 text-success" aria-hidden="true"></i>Plastic Pollution</h3><p>Plastic waste can remain in the environment for decades or even centuries, depending on its type and environmental conditions. It can harm wildlife and break down into smaller particles that are difficult to remove.</p></div>
+            </div>
+        </div>
+        <div class="ab-grid">
+            <div class="ab-card rv"><div class="ab-ico"><i class="bi bi-boxes" aria-hidden="true"></i></div><h3>Wasted Natural Resources</h3><p>Materials such as paper, plastic, glass, and metals can often be recycled. When they are thrown away instead, valuable resources are lost, increasing the need for new raw materials.</p></div>
+            <div class="ab-card rv" style="--d:.1s"><div class="ab-ico"><i class="bi bi-thermometer-sun" aria-hidden="true"></i></div><h3>Climate Change</h3><p>Organic waste decomposing in landfills can release methane, a powerful greenhouse gas. In addition, producing new materials from raw resources often requires more energy than using recycled materials.</p></div>
+            <div class="ab-card rv" style="--d:.2s"><div class="ab-ico"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div><h3>Unhealthy Communities</h3><p>Accumulated waste can attract pests, block drainage systems, and create unpleasant and potentially unsafe living conditions.</p></div>
+        </div>
+        <p class="ab-closing rv">These challenges highlight the importance of improving waste collection and encouraging responsible recycling practices.</p>
+    </div>
+</section>
 
-<h2 class="section-title">🌍 Why recycling matters</h2>
-<div class="facts">
-    <div class="card fact">
-        <div class="big" data-count="95" data-suffix="%">0</div>
-        <h3 style="margin-top:8px">Less energy for aluminium</h3>
-        <p class="muted">Making aluminium from recycled metal can use up to 95% less energy than making it from raw ore.</p>
+<section class="ab-sec">
+    <div class="ab-wrap ab-split">
+        <div class="ab-img rv"><i class="bi bi-truck ph" aria-hidden="true"></i><img src="/images/solution.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/A_Pedicab_with_Cardboard_for_Recycling.jpg?width=900" alt="A man collecting cardboard for recycling" loading="lazy" onerror="twImgFail(this)" /></div>
+        <div class="ab-text rv" style="--d:.1s">
+            <h2 class="ab-h2">Our Solution</h2>
+            <p>TADWEERK uses technology to connect people who have recyclable waste with collectors who can pick it up, and partner factories that turn materials into new finished goods.</p>
+            <p>Through our platform, users can submit waste collection requests, earn coins, and redeem them for recycled products delivered right to their door.</p>
+            <ul class="ab-list">
+                <li><i class="bi bi-house-heart-fill" aria-hidden="true"></i><span><strong>For Households:</strong> An easy way to request the collection of recyclable household waste.</span></li>
+                <li><i class="bi bi-shop" aria-hidden="true"></i><span><strong>For Businesses:</strong> A more organized way for shops, offices, and factories to recycle and source materials.</span></li>
+                <li><i class="bi bi-truck" aria-hidden="true"></i><span><strong>For Collectors &amp; Delivery:</strong> Clear pickup assignments and doorstep delivery of finished goods.</span></li>
+                <li><i class="bi bi-tree-fill" aria-hidden="true"></i><span><strong>For the Environment:</strong> Supporting recycling and helping reduce the amount of recyclable waste sent to landfills.</span></li>
+            </ul>
+        </div>
     </div>
-    <div class="card fact">
-        <div class="big">∞</div>
-        <h3 style="margin-top:8px">Glass can be reborn again and again</h3>
-        <p class="muted">Glass can be melted and remade over and over without losing its quality, so a jar can become a new jar.</p>
-    </div>
-    <div class="card fact">
-        <div class="big">100s</div>
-        <h3 style="margin-top:8px">of years for plastic to break down</h3>
-        <p class="muted">Plastic bottles stay in nature for hundreds of years. Collecting them keeps them out of streets, rivers and the sea.</p>
-    </div>
-</div>
+</section>
 
-<div class="band" style="margin-top:36px">
-    <img src="~/images/hero.jpg" alt="" loading="lazy">
-    <div class="in-band">
-        <h2>Nothing useful should go to waste</h2>
-        <p>Old electronics hold metals that can be recovered. Paper becomes notebooks and lamps. Glass becomes vases and jars. Every kilo you hand over becomes coins for you and raw material for something new.</p>
+<section class="ab-sec ab-alt">
+    <div class="ab-wrap">
+        <h2 class="ab-h2 rv">How TADWEERK Works</h2>
+        <p class="ab-sub rv" style="--d:.08s">Five steps from your door to a second life for your waste.</p>
+        <div class="ab-steps">
+            <div class="ab-card rv"><h3>Create an Account</h3><p>Users register on the platform and provide their delivery details.</p></div>
+            <div class="ab-card rv" style="--d:.08s"><h3>Submit a Pickup Request</h3><p>Specify the waste type, estimated quantity or everyday items, and pickup location.</p></div>
+            <div class="ab-card rv" style="--d:.16s"><h3>Request Verification</h3><p>An administrator reviews the submitted request and assigns a collector.</p></div>
+            <div class="ab-card rv" style="--d:.24s"><h3>Waste Collection</h3><p>The collector weighs the real amount at your door and awards you coins.</p></div>
+            <div class="ab-card rv" style="--d:.32s"><h3>Give Waste a Second Life</h3><p>Partner factories recycle the materials into new products you can order in our shop.</p></div>
+        </div>
     </div>
-</div>
+</section>
 
-<h2 class="section-title">🔄 The complete cycle</h2>
-<div class="cycle-wrap">
-    <div>
-        <svg class="cycle-svg" viewBox="0 0 460 460" role="img" aria-label="The TADWEERK cycle: homes and shops, collection, partner factory, shop, delivery">
-        <circle class="orbit" cx="230" cy="230" r="150" fill="none" stroke="#1F7A4D" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
-        <g class="spin-slow"><circle cx="380" cy="230" r="7" fill="#F5A524"/><circle cx="155" cy="360" r="7" fill="#F5A524"/><circle cx="155" cy="100" r="7" fill="#F5A524"/></g>
-        <circle cx="230" cy="230" r="62" fill="#E8F5EE"/><image href="/images/logo.svg" x="200" y="190" width="60" height="60"/><text x="230" y="272" text-anchor="middle" font-size="13" font-weight="800" fill="#17613D" letter-spacing="2">TADWEERK</text>
-        <g class="node-g"><circle cx="230.0" cy="80.0" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="230.0" y="90.0" text-anchor="middle" font-size="30">🏠</text></g>
-        <text x="230.0" y="26.0" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Homes &amp; shops</text>
-        <g class="node-g"><circle cx="372.7" cy="183.6" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="372.7" y="193.6" text-anchor="middle" font-size="30">🚐</text></g>
-        <text x="427.8" y="169.7" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Collection</text>
-        <g class="node-g"><circle cx="318.2" cy="351.4" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="318.2" y="361.4" text-anchor="middle" font-size="30">🏭</text></g>
-        <text x="352.3" y="402.3" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Partner factory</text>
-        <g class="node-g"><circle cx="141.8" cy="351.4" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="141.8" y="361.4" text-anchor="middle" font-size="30">🛍️</text></g>
-        <text x="107.7" y="402.3" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Shop</text>
-        <g class="node-g"><circle cx="87.3" cy="183.6" r="36" fill="#fff" stroke="#1F7A4D" stroke-width="3"/><text x="87.3" y="193.6" text-anchor="middle" font-size="30">🚚</text></g>
-        <text x="32.2" y="169.7" text-anchor="middle" font-size="13" font-weight="700" fill="#12261C">Delivery</text>
-        </svg>
+<section class="ab-sec">
+    <div class="ab-wrap">
+        <h2 class="ab-h2 rv">Our Environmental Impact</h2>
+        <p class="ab-sub rv" style="--d:.08s">At TADWEERK, we believe that waste should be viewed as a resource rather than simply something to throw away.</p>
+        <ul class="ab-checks">
+            <li class="rv"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Reducing improper waste disposal.</span></li>
+            <li class="rv" style="--d:.06s"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Encouraging the recovery and reuse of valuable materials.</span></li>
+            <li class="rv" style="--d:.12s"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Conserving natural resources through recycling.</span></li>
+            <li class="rv" style="--d:.18s"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Supporting more responsible waste management practices.</span></li>
+            <li class="rv" style="--d:.24s"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Creating economic opportunities for waste collectors.</span></li>
+            <li class="rv" style="--d:.3s"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Raising awareness about the importance of environmental responsibility.</span></li>
+        </ul>
+        <p class="ab-closing rv">Our goal is to make responsible waste disposal a practical part of everyday life.</p>
     </div>
-    <div class="cycle-list">
-        <div class="item"><div class="ico">🏠</div><div><h3>1. You hand over</h3><p class="muted">Homes and shops request a pickup. Do not know the weight? Pick the items and the system estimates it.</p></div></div>
-        <div class="item"><div class="ico">🚐</div><div><h3>2. A collector weighs</h3><p class="muted">The collector confirms the real weight at your door and you receive coins.</p></div></div>
-        <div class="item"><div class="ico">🏭</div><div><h3>3. The partner recycles</h3><p class="muted">Partner factories request materials from our stock and make new products.</p></div></div>
-        <div class="item"><div class="ico">🛍️</div><div><h3>4. Products return to the shop</h3><p class="muted">Customers who are logged in order with coins, vouchers or cash on delivery.</p></div></div>
-        <div class="item"><div class="ico">🚚</div><div><h3>5. A delivery person delivers</h3><p class="muted">A dedicated delivery person brings the order to your saved address, and you confirm receipt.</p></div></div>
-    </div>
-</div>
+</section>
 
-<h2 class="section-title">♻️ What we collect</h2>
-<div class="mats">
-    <div class="mat"><span class="e">♻️</span><h3>Plastic</h3><small>Bottles, containers, crates</small></div>
-    <div class="mat"><span class="e">📄</span><h3>Paper</h3><small>Newspapers, books, cardboard</small></div>
-    <div class="mat"><span class="e">🫙</span><h3>Glass</h3><small>Bottles and jars</small></div>
-    <div class="mat"><span class="e">⚙️</span><h3>Metal</h3><small>Cans, pots, scrap</small></div>
-    <div class="mat"><span class="e">🔌</span><h3>Electronics</h3><small>Phones, chargers, small appliances</small></div>
-</div>
-
-<h2 class="section-title">👥 Who is part of TADWEERK</h2>
-<div class="grid3">
-    <div class="card hoverable"><div style="font-size:2rem">👤</div><h3>Customers</h3><p class="muted">Recycle, earn coins, turn them into vouchers, and shop finished goods.</p></div>
-    <div class="card hoverable"><div style="font-size:2rem">🏢</div><h3>Companies</h3><p class="muted">Sell larger quantities such as half a ton of plastic.</p></div>
-    <div class="card hoverable"><div style="font-size:2rem">🏭</div><h3>Partner factories</h3><p class="muted">Request materials by quantity, see availability instantly, and send finished goods back.</p></div>
-    <div class="card hoverable"><div style="font-size:2rem">🚐</div><h3>Collectors</h3><p class="muted">Pick up materials and confirm the real weight.</p></div>
-    <div class="card hoverable"><div style="font-size:2rem">🚚</div><h3>Delivery team</h3><p class="muted">Deliver finished goods to customers and close the loop.</p></div>
-    <div class="card hoverable"><div style="font-size:2rem">🛡️</div><h3>Admin</h3><p class="muted">Approves requests, assigns collectors and delivery people, and keeps stock in balance.</p></div>
-</div>
-
-<div class="card" style="margin-top:36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(135deg,#E8F5EE,#F4F8F6)">
-    <div>
-        <h3 style="font-size:1.25rem">Ready to be part of the cycle?</h3>
-        <p class="muted" style="margin-top:4px">Start recycling to earn coins, or browse our recycled finished goods.</p>
+<section class="ab-wrap" style="padding-bottom:4rem">
+    <div class="ab-quote rv">
+        <img src="/images/vision.jpg" data-fb="https://commons.wikimedia.org/wiki/Special:FilePath/Steel_recycling_bales.jpg?width=900" alt="" loading="lazy" onerror="twImgFail(this)" />
+        <div>
+            <h2>Our Vision</h2>
+            <p>We envision a future where recycling is accessible to every household and business, waste collectors have better opportunities, and recyclable materials are recovered instead of being wasted. Through technology, collaboration, and environmental awareness, TADWEERK aims to contribute to a cleaner, more sustainable future for Egypt.</p>
+        </div>
     </div>
-    <div class="row" style="margin-top:0">
-        <a class="btn" asp-controller="Account" asp-action="Register">Join TADWEERK</a>
-        <a class="btn ghost" asp-controller="Shop" asp-action="Index">Visit the shop →</a>
+</section>
+
+<section class="ab-wrap">
+    <div class="ab-cta rv">
+        <h2>Join the Movement</h2>
+        <p>Every bottle, piece of cardboard, and recyclable can represents an opportunity to reduce waste and recover valuable resources. Join TADWEERK and become part of the solution.</p>
+        <p><strong>Together, we can turn waste into value and take a step toward a cleaner Egypt.</strong></p>
+        <a class="ab-btn" asp-controller="Account" asp-action="Register">Join TADWEERK <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
-</div>
+</section>
+
+<p class="ab-note" style="padding-bottom:1.5rem">Photos: Wikimedia Commons contributors, used under Creative Commons licences (see each file page on commons.wikimedia.org for the authors).</p>

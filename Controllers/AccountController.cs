@@ -27,7 +27,7 @@ public class AccountController : Controller
     [HttpGet] public IActionResult Login(string? returnUrl) { ViewBag.ReturnUrl = returnUrl; return View(); }
 
     [HttpPost]
-    public async Task<IActionResult> Login(string? email, string? password, string? returnUrl)
+    public async Task<IActionResult> Login(string? email, string? password, bool rememberMe, string? returnUrl)
     {
         var e = (email ?? "").Trim().ToLowerInvariant();
         var u = await _db.Users.FirstOrDefaultAsync(x => x.Email == e);
@@ -37,7 +37,7 @@ public class AccountController : Controller
             ViewBag.ReturnUrl = returnUrl;
             return View();
         }
-        await SignIn(u);
+        await SignIn(u, rememberMe);
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) && u.Role == Roles.Customer)
             return LocalRedirect(returnUrl);
         return RedirectToAction("Index", HomeFor(u.Role));
@@ -46,12 +46,17 @@ public class AccountController : Controller
     [HttpGet] public IActionResult Register() => View();
 
     [HttpPost]
-    public async Task<IActionResult> Register(string? fullName, string? email, string? password, string? accountType)
+    public async Task<IActionResult> Register(string? fullName, string? email, string? phone, string? address, string? password, string? confirmPassword, string? accountType)
     {
         var e = (email ?? "").Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(e) || (password ?? "").Length < 6)
         {
             ViewBag.Error = "Fill every field. The password needs at least 6 characters.";
+            return View();
+        }
+        if (confirmPassword != null && password != confirmPassword)
+        {
+            ViewBag.Error = "The password and confirmation password do not match.";
             return View();
         }
         if (await _db.Users.AnyAsync(x => x.Email == e))
@@ -63,14 +68,16 @@ public class AccountController : Controller
         {
             FullName = fullName.Trim(),
             Email = e,
+            Phone = (phone ?? "").Trim(),
+            Address = (address ?? "").Trim(),
             Role = accountType == "business" ? Roles.Business : Roles.Customer,
             IsCompany = accountType == "company"
         };
         u.PasswordHash = _hasher.HashPassword(u, password!);
         _db.Users.Add(u);
         await _db.SaveChangesAsync();
-        await SignIn(u);
-        if (u.Role == Roles.Customer)
+        await SignIn(u, false);
+        if (u.Role == Roles.Customer && !u.HasDeliveryProfile)
         {
             TempData["ok"] = "Welcome to TADWEERK! Add your phone and address once, so ordering and pickups are quick.";
             return RedirectToAction("Profile", "Customer");
@@ -87,7 +94,7 @@ public class AccountController : Controller
 
     public IActionResult AccessDenied() => View();
 
-    private async Task SignIn(AppUser u)
+    private async Task SignIn(AppUser u, bool rememberMe = false)
     {
         var claims = new List<Claim>
         {
@@ -96,6 +103,9 @@ public class AccountController : Controller
             new(ClaimTypes.Role, u.Role)
         };
         var id = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(id));
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(id),
+            new AuthenticationProperties { IsPersistent = rememberMe });
     }
 }

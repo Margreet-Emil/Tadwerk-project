@@ -1,18 +1,62 @@
-@{ ViewData["Title"] = "Join TADWEERK"; }
-<div class="card authcard">
-    <h1>Join TADWEERK</h1>
-    @if (ViewBag.Error != null) { <div class="flash err">@ViewBag.Error</div> }
-    <form asp-controller="Account" asp-action="Register" method="post">
-        <div><label for="fullName">Full name or company name</label><input id="fullName" name="fullName"></div>
-        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username"></div>
-        <div><label for="password">Password (6 characters or more)</label><input id="password" name="password" type="password" autocomplete="new-password"></div>
-        <div><label for="accountType">I am</label>
-            <select id="accountType" name="accountType">
-                <option value="customer">An individual who recycles</option>
-                <option value="company">A company that hands over materials</option>
-                <option value="business">A factory that needs materials</option>
-            </select></div>
-        <button class="btn big">Create account</button>
-    </form>
-    <p class="muted">Already have an account? <a asp-action="Login">Log in</a></p>
+@{ ViewData["Title"] = "Create Account"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm mt-4">
+            <div class="card-body p-4">
+                <div class="text-center mb-3"><span class="tw-auth-ico"><i class="bi bi-recycle" aria-hidden="true"></i></span></div>
+                <h3 class="card-title text-center text-primary-green mb-4">Create Account</h3>
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">❌ @ViewBag.Error</div>
+                }
+                <form asp-controller="Account" asp-action="Register" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="accountType">Account Type</label>
+                        <select class="form-select" id="accountType" name="accountType" required>
+                            <option value="customer">Customer (Individual who recycles)</option>
+                            <option value="company">Company (Hands over large quantities)</option>
+                            <option value="business">Factory / Business (Needs raw materials)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="fullName">Full Name or Company Name</label>
+                        <input class="form-control" id="fullName" name="fullName" type="text" autocomplete="name" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input class="form-control" id="email" name="email" type="email" autocomplete="email" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <input class="form-control" id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="01XXXXXXXXX" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="address">Address</label>
+                        <input class="form-control" id="address" name="address" type="text" autocomplete="street-address" placeholder="Street, area, city" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password (6+ characters)</label>
+                        <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="confirmPassword">Confirm Password</label>
+                        <input class="form-control" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-green w-100 mb-3">Register</button>
+
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account? <a class="text-primary-green text-decoration-none" asp-action="Login">Sign in here</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>

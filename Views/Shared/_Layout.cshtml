@@ -1,66 +1,114 @@
 @using System.Security.Claims
 @{ var role = User.FindFirstValue(ClaimTypes.Role); }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - TADWEERK</title>
-    <link rel="icon" href="~/images/logo.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true">
+    <link rel="icon" href="~/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
 </head>
 <body>
-<div id="scrollBar" aria-hidden="true"></div>
-<header class="top" id="siteHeader"><div class="wrap bar">
-    <a class="brand" asp-controller="Home" asp-action="Index">
-        <img src="~/images/logo.svg" alt="" width="34" height="34">
-        <span>TADWEERK</span>
-    </a>
-    <nav>
-        <a asp-controller="Home" asp-action="Index">Home</a>
-        <a asp-controller="Home" asp-action="About">About</a>
-        <a asp-controller="Shop" asp-action="Index">Finished goods</a>
-        @if (role == Roles.Customer)   { <a asp-controller="Customer"  asp-action="Index">My wallet</a> }
-        @if (role == Roles.Collector)  { <a asp-controller="Collector" asp-action="Index">My pickups</a> }
-        @if (role == Roles.Delivery)   { <a asp-controller="Delivery"  asp-action="Index">My deliveries</a> }
-        @if (role == Roles.Business)   { <a asp-controller="Business"  asp-action="Index">Materials & requests</a> }
-        @if (role == Roles.Admin)      { <a asp-controller="Admin"     asp-action="Index">Admin</a> }
-    </nav>
-    <div class="auth">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            if (role == Roles.Customer) { <a class="who" asp-controller="Customer" asp-action="Profile" title="My address &amp; phone">👤 @User.Identity.Name</a> }
-            else { <span class="who">👤 @User.Identity.Name</span> }
-            <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn ghost small">Log out</button></form>
+    <div id="scrollBar" aria-hidden="true"></div>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light tw-nav mb-4" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand" aria-label="TADWEERK home" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-recycle me-1" aria-hidden="true"></i>TADWEERK
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About">About</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Index">Finished goods</a></li>
+                        @if (role == Roles.Customer)  { <li class="nav-item"><a class="nav-link" asp-controller="Customer"  asp-action="Index">My wallet</a></li> }
+                        @if (role == Roles.Collector) { <li class="nav-item"><a class="nav-link" asp-controller="Collector" asp-action="Index">My pickups</a></li> }
+                        @if (role == Roles.Delivery)  { <li class="nav-item"><a class="nav-link" asp-controller="Delivery"  asp-action="Index">My deliveries</a></li> }
+                        @if (role == Roles.Business)  { <li class="nav-item"><a class="nav-link" asp-controller="Business"  asp-action="Index">Materials &amp; requests</a></li> }
+                        @if (role == Roles.Admin)     { <li class="nav-item"><a class="nav-link" asp-controller="Admin"     asp-action="Index">Admin</a></li> }
+                    </ul>
+                    <ul class="navbar-nav align-items-sm-center gap-1">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                @if (role == Roles.Customer)
+                                {
+                                    <a class="nav-link fw-semibold text-primary-green" asp-controller="Customer" asp-action="Profile" title="My address &amp; phone">
+                                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i>@User.Identity.Name
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="nav-link fw-semibold text-primary-green">
+                                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i>@User.Identity.Name
+                                    </span>
+                                }
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (TempData["ok"] is string ok)
+    {
+        <div class="container"><div class="alert alert-success shadow-sm">✅ @ok</div></div>
+    }
+    @if (TempData["err"] is string err)
+    {
+        <div class="container"><div class="alert alert-danger shadow-sm">❌ @err</div></div>
+    }
+
+    <main role="main" class="@(ViewData["FullWidth"] as bool? == true ? "" : "container pb-4")">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top footer text-muted mt-auto py-3" style="background:#fff;">
+        <div class="container text-center">
+            &copy; 2026 - TADWEERK - Smart Waste Collection System
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function twImgFail(img) {
+            var fb = img.getAttribute('data-fb');
+            if (fb) {
+                var list = fb.split('|');
+                var next = list.shift();
+                if (list.length) { img.setAttribute('data-fb', list.join('|')); } else { img.removeAttribute('data-fb'); }
+                img.src = next;
+            } else {
+                img.remove();
+            }
         }
-        else
-        {
-            <a class="btn ghost small" asp-controller="Account" asp-action="Login">Log in</a>
-            <a class="btn small" asp-controller="Account" asp-action="Register">Join now</a>
-        }
-    </div>
-</div></header>
-
-@if (TempData["ok"] is string ok)
-{
-    <div class="wrap"><div class="flash ok">✅ @ok</div></div>
-}
-@if (TempData["err"] is string err)
-{
-    <div class="wrap"><div class="flash err">❌ @err</div></div>
-}
-
-<main class="wrap">@RenderBody()</main>
-
-<footer>
-    <div class="wrap">
-        <strong style="color:var(--g)">TADWEERK</strong> connects homes and businesses with our recycling partner.
-        <span style="margin-left:12px;opacity:.7">Recycle. Earn. Reuse.</span>
-    </div>
-</footer>
-
-<script src="~/js/site.js" asp-append-version="true"></script>
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

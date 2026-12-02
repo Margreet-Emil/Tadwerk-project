@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-v3\\Tadweerk\\Tadweerk.csproj": {}
+    "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-updated-final\\Tadweerk\\Tadweerk.csproj": {}
   },
   "projects": {
-    "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-v3\\Tadweerk\\Tadweerk.csproj": {
+    "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-updated-final\\Tadweerk\\Tadweerk.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-v3\\Tadweerk\\Tadweerk.csproj",
+        "projectUniqueName": "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-updated-final\\Tadweerk\\Tadweerk.csproj",
         "projectName": "Tadweerk",
-        "projectPath": "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-v3\\Tadweerk\\Tadweerk.csproj",
+        "projectPath": "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-updated-final\\Tadweerk\\Tadweerk.csproj",
         "packagesPath": "C:\\Users\\AlBadr\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-v3\\Tadweerk\\obj\\",
+        "outputPath": "C:\\Users\\AlBadr\\OneDrive\\Desktop\\Tadweerk-updated-final\\Tadweerk\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -53,6 +53,12 @@
           "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.*, )"
+            },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
               "version": "[9.0.*, )"

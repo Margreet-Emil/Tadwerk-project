@@ -1,0 +1,172 @@
+@model AdminUserDetailsVm
+@using System.Globalization
+@{ ViewData["Title"] = Model.User.FullName + " - Details"; }
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div class="page-header p-0">
+        <span class="pill">👤 @Model.User.Role @(Model.User.IsCompany ? "· Company" : "")</span>
+        <h1 class="mt-2 mb-1">@Model.User.FullName</h1>
+    </div>
+    <a class="btn btn-outline-success" asp-controller="Admin" asp-action="Index">← Back to Admin</a>
+</div>
+
+<div class="card p-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="muted small">📧 Email</div>
+            <div class="fw-semibold">@Model.User.Email</div>
+        </div>
+        <div class="col-md-4">
+            <div class="muted small">📞 Phone</div>
+            <div class="fw-semibold">
+                @if (!string.IsNullOrWhiteSpace(Model.User.Phone))
+                {
+                    <a href="tel:@Model.User.Phone">@Model.User.Phone</a>
+                }
+                else
+                {
+                    <span class="muted">Not provided</span>
+                }
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="muted small">📍 Address</div>
+            <div class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.User.Address) ? "Not provided" : Model.User.Address)</div>
+        </div>
+        @if (Model.User.Role == Roles.Customer)
+        {
+            <div class="col-md-4">
+                <div class="muted small">🪙 Coins</div>
+                <div class="fw-bold text-primary-green fs-5">@Model.User.Coins</div>
+            </div>
+            <div class="col-md-4">
+                <div class="muted small">🎟️ Vouchers</div>
+                <div class="fw-bold fs-5">@Model.User.Vouchers</div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.User.Role == Roles.Customer || Model.User.Role == Roles.Collector)
+{
+    <h2 class="section-title">🚐 @(Model.User.Role == Roles.Collector ? "Assigned & Collected Pickups" : "Pickup Requests") (@Model.Pickups.Count)</h2>
+    <div class="card tablecard mb-4">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    @if (Model.User.Role == Roles.Collector) { <th>Customer</th> }
+                    <th>Material</th>
+                    <th>Estimated</th>
+                    <th>Actual</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                    <th>Coins</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Pickups)
+            {
+                <tr>
+                    <td>@r.CreatedAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                    @if (Model.User.Role == Roles.Collector)
+                    {
+                        <td><a asp-action="UserDetails" asp-route-id="@r.UserId" class="fw-semibold">@r.User?.FullName</a></td>
+                    }
+                    <td>@Fmt.MaterialIcon(r.Material?.Name) @r.Material?.Name</td>
+                    <td>@(r.InputMode == "Count" ? $"{r.Count} bottles x {r.BottleLiters} L ({Fmt.Kg(r.EstimatedKg)})" : r.InputMode == "Item" ? $"{r.Count} x {r.ItemName} ({Fmt.Kg(r.EstimatedKg)})" : Fmt.Kg(r.EstimatedKg))</td>
+                    <td>@(r.ActualKg != null ? Fmt.Kg(r.ActualKg.Value) : "—")</td>
+                    <td>@r.Address</td>
+                    <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+                    <td>@(r.CoinsAwarded > 0 ? "+" + r.CoinsAwarded : "—")</td>
+                </tr>
+            }
+            @if (!Model.Pickups.Any())
+            {
+                <tr><td colspan="8" class="muted text-center py-4">No pickups found.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.User.Role == Roles.Customer || Model.User.Role == Roles.Delivery)
+{
+    <h2 class="section-title">🛍️ @(Model.User.Role == Roles.Delivery ? "Assigned & Completed Deliveries" : "Finished Goods Orders") (@Model.Orders.Count)</h2>
+    <div class="card tablecard mb-4">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    @if (Model.User.Role == Roles.Delivery) { <th>Customer</th> }
+                    <th>Product</th>
+                    <th>Payment</th>
+                    <th>Address &amp; Phone</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var o in Model.Orders)
+            {
+                <tr>
+                    <td>@o.CreatedAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                    @if (Model.User.Role == Roles.Delivery)
+                    {
+                        <td><a asp-action="UserDetails" asp-route-id="@o.UserId" class="fw-semibold">@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User?.FullName : o.CustomerName)</a></td>
+                    }
+                    <td><strong>@o.FinishedGood?.Name</strong> (x@(o.Quantity))</td>
+                    <td>@o.Amount @(o.PaidWith == "Cash" ? "EGP Cash" : o.PaidWith)</td>
+                    <td>@o.Address<br /><span class="muted small">📞 @o.Phone</span></td>
+                    <td><span class="chip @o.Status.ToString().ToLower()">@Fmt.Label(o.Status)</span></td>
+                </tr>
+            }
+            @if (!Model.Orders.Any())
+            {
+                <tr><td colspan="6" class="muted text-center py-4">No orders found.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.User.Role == Roles.Business)
+{
+    <h2 class="section-title">🏭 Material Requests (@Model.BizRequests.Count)</h2>
+    <div class="card tablecard mb-4">
+        <table>
+            <thead><tr><th>Date</th><th>Material</th><th>Requested</th><th>Offered</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.BizRequests)
+            {
+                <tr>
+                    <td>@r.CreatedAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                    <td>@r.Material?.Name</td>
+                    <td>@Fmt.Kg(r.RequestedKg)</td>
+                    <td>@(r.OfferedKg != null ? Fmt.Kg(r.OfferedKg.Value) : "—")</td>
+                    <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+                </tr>
+            }
+            @if (!Model.BizRequests.Any()) { <tr><td colspan="5" class="muted text-center py-4">No material requests.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">📦 Finished Goods Shipments (@Model.Shipments.Count)</h2>
+    <div class="card tablecard mb-4">
+        <table>
+            <thead><tr><th>Date</th><th>Product</th><th>Quantity</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Shipments)
+            {
+                <tr>
+                    <td>@s.CreatedAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</td>
+                    <td>@s.FinishedGood?.Name</td>
+                    <td>@s.Quantity</td>
+                    <td><span class="chip @(s.Received ? "collected" : "pending")">@(s.Received ? "In the shop" : "Waiting")</span></td>
+                </tr>
+            }
+            @if (!Model.Shipments.Any()) { <tr><td colspan="4" class="muted text-center py-4">No shipments.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+}

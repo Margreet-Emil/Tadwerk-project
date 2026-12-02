@@ -4,12 +4,148 @@
 
 <div class="page-header fade-in">
     <span class="pill">🛡️ Admin Panel</span>
-    <h1>All requests</h1>
-    <p class="muted">Pickups from users and companies, requests from factories, and finished goods coming back from the partner.</p>
+    <h1>Admin Dashboard</h1>
+    <p class="muted">View all accounts (Customers, Delivery, Collectors, Businesses), their details &amp; orders, and manage pickups and stock.</p>
 </div>
 
-<h2 class="section-title slide-up" style="--d:.05s">📦 Stock levels</h2>
-<div class="grid4 slide-up" style="--d:.08s">
+<h2 class="section-title">👥 Accounts Directory</h2>
+<div class="card p-4 mb-4">
+    <ul class="nav nav-pills gap-2 mb-3" id="accountsTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm active" id="tab-customers" data-bs-toggle="pill" data-bs-target="#pane-customers" type="button" role="tab">
+                👤 Customers (@Model.Customers.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm ghost" id="tab-delivery" data-bs-toggle="pill" data-bs-target="#pane-delivery" type="button" role="tab">
+                🚚 Delivery (@Model.DeliveryStaff.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm ghost" id="tab-collectors" data-bs-toggle="pill" data-bs-target="#pane-collectors" type="button" role="tab">
+                🚐 Collectors (@Model.Collectors.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm ghost" id="tab-businesses" data-bs-toggle="pill" data-bs-target="#pane-businesses" type="button" role="tab">
+                🏭 Businesses (@Model.Businesses.Count)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="pane-customers" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Name</th><th>Phone</th><th>Address</th><th>Email</th><th>Wallet</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var u in Model.Customers)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@u.FullName</strong>
+                                @if (u.IsCompany) { <span class="chip ms-1">company</span> }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Phone) ? "—" : u.Phone)</td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Address) ? "—" : u.Address)</td>
+                            <td class="muted">@u.Email</td>
+                            <td>🪙 @u.Coins · 🎟️ @u.Vouchers</td>
+                            <td class="text-end"><a class="btn small" asp-action="UserDetails" asp-route-id="@u.Id">View details →</a></td>
+                        </tr>
+                    }
+                    @if (!Model.Customers.Any()) { <tr><td colspan="6" class="muted">No customers yet.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-delivery" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Name</th><th>Phone</th><th>Email</th><th>Assigned Orders</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var u in Model.DeliveryStaff)
+                    {
+                        var cnt = Model.Orders.Count(o => o.DeliveryId == u.Id);
+                        <tr>
+                            <td><strong>@u.FullName</strong></td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Phone) ? "—" : u.Phone)</td>
+                            <td class="muted">@u.Email</td>
+                            <td>@cnt order(s)</td>
+                            <td class="text-end"><a class="btn small" asp-action="UserDetails" asp-route-id="@u.Id">View deliveries →</a></td>
+                        </tr>
+                    }
+                    @if (!Model.DeliveryStaff.Any()) { <tr><td colspan="5" class="muted">No delivery staff yet.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-collectors" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Name</th><th>Phone</th><th>Email</th><th>Assigned Pickups</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var u in Model.Collectors)
+                    {
+                        var cnt = Model.Pickups.Count(p => p.CollectorId == u.Id);
+                        <tr>
+                            <td><strong>@u.FullName</strong></td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Phone) ? "—" : u.Phone)</td>
+                            <td class="muted">@u.Email</td>
+                            <td>@cnt pickup(s)</td>
+                            <td class="text-end"><a class="btn small" asp-action="UserDetails" asp-route-id="@u.Id">View pickups →</a></td>
+                        </tr>
+                    }
+                    @if (!Model.Collectors.Any()) { <tr><td colspan="5" class="muted">No collectors yet.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-businesses" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Name</th><th>Phone</th><th>Address</th><th>Email</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var u in Model.Businesses)
+                    {
+                        <tr>
+                            <td><strong>@u.FullName</strong></td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Phone) ? "—" : u.Phone)</td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Address) ? "—" : u.Address)</td>
+                            <td class="muted">@u.Email</td>
+                            <td class="text-end"><a class="btn small" asp-action="UserDetails" asp-route-id="@u.Id">View details →</a></td>
+                        </tr>
+                    }
+                    @if (!Model.Businesses.Any()) { <tr><td colspan="5" class="muted">No business accounts yet.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('#accountsTab button').forEach(function (btn) {
+        btn.addEventListener('shown.bs.tab', function () {
+            document.querySelectorAll('#accountsTab button').forEach(function (b) {
+                b.classList.toggle('ghost', !b.classList.contains('active'));
+            });
+        });
+    });
+</script>
+
+<h2 class="section-title">📦 Stock levels</h2>
+<div class="grid4">
 @foreach (var m in Model.Materials)
 {
     <div class="card stat hoverable">
@@ -20,15 +156,18 @@
 }
 </div>
 
-<h2 class="section-title slide-up" style="--d:.12s">🚐 Pickup requests</h2>
-<div class="card tablecard slide-up" style="--d:.15s">
+<h2 class="section-title">🚐 Pickup requests</h2>
+<div class="card tablecard">
 <table>
     <thead><tr><th>From</th><th>Material</th><th>Quantity</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
     @foreach (var r in Model.Pickups)
     {
         <tr>
-            <td><strong>@r.User!.FullName</strong> @(r.User.IsCompany ? "<span class=\"chip\">company</span>" : "")</td>
+            <td>
+                <a asp-action="UserDetails" asp-route-id="@r.UserId"><strong>@r.User!.FullName</strong></a>
+                @if (r.User.IsCompany) { <span class="chip ms-1">company</span> }
+            </td>
             <td>@r.Material!.Name</td>
             <td>@(r.InputMode == "Count" ? $"{r.Count} bottles x {r.BottleLiters} L (about {Fmt.Kg(r.EstimatedKg)})" : r.InputMode == "Item" ? $"{r.Count} x {r.ItemName} (about {Fmt.Kg(r.EstimatedKg)})" : Fmt.Kg(r.EstimatedKg))</td>
             <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
@@ -45,7 +184,10 @@
                 <form asp-controller="Admin" asp-action="RejectPickup" asp-route-id="@r.Id" method="post" class="inline"><button class="btn small danger">❌ Reject</button></form>
                 </div>
             }
-            else if (r.Status == PickupStatus.Approved) { <span class="muted">With @r.Collector?.FullName</span> }
+            else if (r.Status == PickupStatus.Approved && r.Collector != null)
+            {
+                <span class="muted">With <a asp-action="UserDetails" asp-route-id="@r.Collector.Id">@r.Collector.FullName</a></span>
+            }
             </td>
         </tr>
     }
@@ -53,15 +195,15 @@
 </table>
 </div>
 
-<h2 class="section-title slide-up" style="--d:.2s">🏭 Factory requests</h2>
-<div class="card tablecard slide-up" style="--d:.22s">
+<h2 class="section-title">🏭 Factory requests</h2>
+<div class="card tablecard">
 <table>
     <thead><tr><th>Factory</th><th>Material</th><th>Asked for</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
     @foreach (var r in Model.BizRequests)
     {
         <tr>
-            <td>@r.Business!.FullName</td>
+            <td><a asp-action="UserDetails" asp-route-id="@r.BusinessId"><strong>@r.Business!.FullName</strong></a></td>
             <td>@r.Material!.Name</td>
             <td>@Fmt.Kg(r.RequestedKg)@(r.Status == BizStatus.PartialOffer ? $" (offered {Fmt.Kg(r.OfferedKg ?? 0)})" : "")</td>
             <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
@@ -80,8 +222,8 @@
 </table>
 </div>
 
-<h2 class="section-title slide-up" style="--d:.28s">🛍️ Finished goods orders (assigned to the delivery team)</h2>
-<div class="card tablecard slide-up" style="--d:.3s">
+<h2 class="section-title">🛍️ Finished goods orders</h2>
+<div class="card tablecard">
 <table>
     <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Address &amp; phone</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
@@ -89,9 +231,9 @@
     {
         <tr>
             <td>@o.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
-            <td><strong>@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User!.FullName : o.CustomerName)</strong></td>
+            <td><a asp-action="UserDetails" asp-route-id="@o.UserId"><strong>@(string.IsNullOrWhiteSpace(o.CustomerName) ? o.User!.FullName : o.CustomerName)</strong></a></td>
             <td>@o.FinishedGood!.Name (@o.Amount @(o.PaidWith == "Cash" ? "EGP Cash" : o.PaidWith.ToLower()))</td>
-            <td>@o.Address<br><span class="muted" style="font-size:.85rem">📞 @o.Phone</span></td>
+            <td>@o.Address<br /><span class="muted" style="font-size:.85rem">📞 @o.Phone</span></td>
             <td><span class="chip @o.Status.ToString().ToLower()">@Fmt.Label(o.Status)</span></td>
             <td>
             @if (o.Status == OrderStatus.Pending)
@@ -106,7 +248,10 @@
                 <form asp-controller="Admin" asp-action="CancelOrder" asp-route-id="@o.Id" method="post" class="inline"><button class="btn small danger">❌ Cancel</button></form>
                 </div>
             }
-            else if (o.Delivery != null) { <span class="muted">🚚 @o.Delivery.FullName</span> }
+            else if (o.Delivery != null)
+            {
+                <span class="muted">🚚 <a asp-action="UserDetails" asp-route-id="@o.Delivery.Id">@o.Delivery.FullName</a></span>
+            }
             </td>
         </tr>
     }
@@ -115,22 +260,22 @@
 </table>
 </div>
 
-<h2 class="section-title slide-up" style="--d:.31s">👥 Staff accounts</h2>
-<div class="card slide-up" style="--d:.31s">
-    <p class="muted" style="margin-bottom:12px">Collectors pick up materials. Delivery people deliver finished goods. Neither can register by themselves, only you can create them.
+<h2 class="section-title">👥 Staff accounts</h2>
+<div class="card p-4">
+    <p class="muted mb-3">Collectors pick up materials. Delivery people deliver finished goods. Neither can register by themselves, only you can create them.
     Current: @Model.Collectors.Count collector(s), @Model.DeliveryStaff.Count delivery person(s).</p>
     <form asp-controller="Admin" asp-action="AddStaff" method="post" class="form">
-        <div><label for="sfName">Full name</label><input id="sfName" name="fullName" required></div>
-        <div><label for="sfEmail">Email</label><input id="sfEmail" name="email" type="email" required></div>
-        <div><label for="sfPass">Password (6+)</label><input id="sfPass" name="password" type="password" minlength="6" required></div>
+        <div><label for="sfName">Full name</label><input id="sfName" name="fullName" required /></div>
+        <div><label for="sfEmail">Email</label><input id="sfEmail" name="email" type="email" required /></div>
+        <div><label for="sfPass">Password (6+)</label><input id="sfPass" name="password" type="password" minlength="6" required /></div>
         <div><label for="sfRole">Role</label>
             <select id="sfRole" name="role"><option value="Delivery">Delivery person</option><option value="Collector">Collector</option></select></div>
         <div><button class="btn">Create account</button></div>
     </form>
 </div>
 
-<h2 class="section-title slide-up" style="--d:.32s">📦 Finished goods from the partner</h2>
-<div class="card tablecard slide-up" style="--d:.3s">
+<h2 class="section-title">📦 Finished goods from the partner</h2>
+<div class="card tablecard">
 <table>
     <thead><tr><th>Date</th><th>From</th><th>Product</th><th>Quantity</th><th>Action</th></tr></thead>
     <tbody>
@@ -138,12 +283,12 @@
     {
         <tr>
             <td>@s.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
-            <td>@s.Business!.FullName</td>
+            <td><a asp-action="UserDetails" asp-route-id="@s.BusinessId">@s.Business!.FullName</a></td>
             <td>@s.FinishedGood!.Name</td>
             <td>@s.Quantity</td>
             <td>
             @if (s.Received) { <span class="chip collected">In the shop ✅</span> }
-            else { <form asp-controller="Admin" asp-action="ReceiveShipment" asp-route-id="@s.Id" method="post"><button class="btn small">📥 Receive & list in shop</button></form> }
+            else { <form asp-controller="Admin" asp-action="ReceiveShipment" asp-route-id="@s.Id" method="post"><button class="btn small">📥 Receive &amp; list in shop</button></form> }
             </td>
         </tr>
     }

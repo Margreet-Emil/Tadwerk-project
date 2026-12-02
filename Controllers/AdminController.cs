@@ -18,14 +18,49 @@ public class AdminController : Controller
     {
         var vm = new AdminVm
         {
-            Pickups = await _db.PickupRequests.Include(r => r.User).Include(r => r.Material).Include(r => r.Collector).OrderByDescending(r => r.Id).Take(30).ToListAsync(),
-            Collectors = await _db.Users.Where(u => u.Role == Roles.Collector).ToListAsync(),
-            DeliveryStaff = await _db.Users.Where(u => u.Role == Roles.Delivery).ToListAsync(),
-            BizRequests = await _db.BusinessRequests.Include(r => r.Business).Include(r => r.Material).OrderByDescending(r => r.Id).Take(30).ToListAsync(),
-            Shipments = await _db.Shipments.Include(s => s.Business).Include(s => s.FinishedGood).OrderByDescending(s => s.Id).Take(20).ToListAsync(),
+            Pickups = await _db.PickupRequests.Include(r => r.User).Include(r => r.Material).Include(r => r.Collector).OrderByDescending(r => r.Id).Take(50).ToListAsync(),
+            Customers = await _db.Users.Where(u => u.Role == Roles.Customer).OrderBy(u => u.FullName).ToListAsync(),
+            Collectors = await _db.Users.Where(u => u.Role == Roles.Collector).OrderBy(u => u.FullName).ToListAsync(),
+            DeliveryStaff = await _db.Users.Where(u => u.Role == Roles.Delivery).OrderBy(u => u.FullName).ToListAsync(),
+            Businesses = await _db.Users.Where(u => u.Role == Roles.Business).OrderBy(u => u.FullName).ToListAsync(),
+            BizRequests = await _db.BusinessRequests.Include(r => r.Business).Include(r => r.Material).OrderByDescending(r => r.Id).Take(50).ToListAsync(),
+            Shipments = await _db.Shipments.Include(s => s.Business).Include(s => s.FinishedGood).OrderByDescending(s => s.Id).Take(30).ToListAsync(),
             Materials = await _db.Materials.OrderBy(m => m.Name).ToListAsync(),
-            Orders = await _db.Purchases.Include(p => p.User).Include(p => p.FinishedGood).Include(p => p.Delivery).OrderByDescending(p => p.Id).Take(30).ToListAsync()
+            Orders = await _db.Purchases.Include(p => p.User).Include(p => p.FinishedGood).Include(p => p.Delivery).OrderByDescending(p => p.Id).Take(50).ToListAsync()
         };
+        return View(vm);
+    }
+
+    public async Task<IActionResult> UserDetails(int id)
+    {
+        var u = await _db.Users.FirstOrDefaultAsync(x => x.Id == id);
+        if (u == null) return NotFound();
+
+        var vm = new AdminUserDetailsVm { User = u };
+        if (u.Role == Roles.Customer)
+        {
+            vm.Pickups = await _db.PickupRequests.Include(r => r.Material).Include(r => r.Collector)
+                .Where(r => r.UserId == id).OrderByDescending(r => r.Id).ToListAsync();
+            vm.Orders = await _db.Purchases.Include(p => p.FinishedGood).Include(p => p.Delivery)
+                .Where(p => p.UserId == id).OrderByDescending(p => p.Id).ToListAsync();
+        }
+        else if (u.Role == Roles.Collector)
+        {
+            vm.Pickups = await _db.PickupRequests.Include(r => r.User).Include(r => r.Material)
+                .Where(r => r.CollectorId == id).OrderByDescending(r => r.Id).ToListAsync();
+        }
+        else if (u.Role == Roles.Delivery)
+        {
+            vm.Orders = await _db.Purchases.Include(p => p.User).Include(p => p.FinishedGood)
+                .Where(p => p.DeliveryId == id).OrderByDescending(p => p.Id).ToListAsync();
+        }
+        else if (u.Role == Roles.Business)
+        {
+            vm.BizRequests = await _db.BusinessRequests.Include(r => r.Material)
+                .Where(r => r.BusinessId == id).OrderByDescending(r => r.Id).ToListAsync();
+            vm.Shipments = await _db.Shipments.Include(s => s.FinishedGood)
+                .Where(s => s.BusinessId == id).OrderByDescending(s => s.Id).ToListAsync();
+        }
         return View(vm);
     }
 
