@@ -26,32 +26,32 @@ public static class Seed
 
         var plastic = new Material { Name = "Plastic", StockKg = 500, CoinsPerKg = 40, KgPerLiter = 0.03 };
         var paper = new Material { Name = "Paper", StockKg = 120, CoinsPerKg = 15 };
-        var metal = new Material { Name = "Metal", StockKg = 45, CoinsPerKg = 60 };
+        var metal = new Material { Name = "Metal", StockKg = 45, CoinsPerKg = 85 };
         var glass = new Material { Name = "Glass", StockKg = 80, CoinsPerKg = 25 };
         var electronics = new Material { Name = "Electronics", StockKg = 0, CoinsPerKg = 100 };
         db.Materials.AddRange(plastic, paper, metal, glass, electronics);
 
         FinishedGood G(string name, string tag, int price, int stock, string img, string desc) =>
             new FinishedGood { Name = name, MaterialTag = tag, PriceCoins = price, Stock = stock, ImageFile = img, Description = desc };
-        var tote = G("Tote bag", "Plastic", 250, 10, "tote-bag.jpg", "Woven from recycled plastic fibre.");
-        var notebook = G("Notebook", "Paper", 120, 10, "notebook.jpg", "Recycled paper pages, hard cover.");
-        var cup = G("Cup", "Plastic", 100, 15, "cup.jpg", "Light everyday cup, recycled plastic.");
+        var tote = G("Tote bag", "Plastic", 440, 10, "tote-bag.jpg", "Woven from recycled plastic fibre.");
+        var notebook = G("Notebook", "Paper", 180, 10, "notebook.jpg", "Recycled paper pages, hard cover.");
+        var cup = G("Cup", "Plastic", 160, 15, "cup.jpg", "Light everyday cup, recycled plastic.");
         var goods = new[]
         {
             tote, notebook,
-            G("Water bottle", "Plastic", 150, 8, "water-bottle.jpg", "Reusable bottle from recycled plastic."),
-            G("Desk pen holder", "Paper", 180, 6, "desk-pen-holder.jpg", "Pressed recycled paper pulp."),
-            G("Power bank", "Electronics", 450, 4, "power-bank.jpg", "Built with recovered electronic parts."),
-            G("Headphones", "Electronics", 520, 3, "headphones.jpg", "Assembled from recovered components."),
-            G("Phone holder", "Plastic", 140, 12, "phone-holder.jpg", "Sturdy desk stand from recycled plastic."),
+            G("Water bottle", "Plastic", 400, 8, "water-bottle.jpg", "Reusable bottle from recycled plastic."),
+            G("Desk pen holder", "Paper", 300, 6, "desk-pen-holder.jpg", "Pressed recycled paper pulp."),
+            G("Power bank", "Electronics", 800, 4, "power-bank.jpg", "Built with recovered electronic parts."),
+            G("Headphones", "Electronics", 700, 3, "headphones.jpg", "Assembled from recovered components."),
+            G("Phone holder", "Plastic", 240, 12, "phone-holder.jpg", "Sturdy desk stand from recycled plastic."),
             cup,
-            G("Photo frame", "Paper", 130, 9, "photo-frame.jpg", "Frame made from recycled paper board."),
-            G("Gift boxes", "Paper", 110, 12, "gift-boxes.jpg", "Set of sturdy kraft gift boxes from recycled paper."),
-            G("Paper lamp", "Paper", 220, 6, "paper-lamp.jpg", "Warm woven lamp shade crafted from recycled paper."),
-            G("Glass vase", "Glass", 190, 8, "glass-vase.jpg", "Handcrafted decorative vase from melted recycled glass."),
-            G("Storage jars", "Glass", 160, 10, "storage-jars.jpg", "Airtight kitchen jars made from 100% recycled glass."),
-            G("Bluetooth speaker", "Electronics", 480, 5, "bluetooth-speaker.jpg", "Compact wireless speaker built from recovered electronics."),
-            G("LED desk lamp", "Electronics", 360, 7, "led-lamp.jpg", "Energy-saving desk lamp assembled from recycled components.")
+            G("Photo frame", "Paper", 260, 9, "photo-frame.jpg", "Frame made from recycled paper board."),
+            G("Gift boxes", "Paper", 240, 12, "gift-boxes.jpg", "Set of sturdy kraft gift boxes from recycled paper."),
+            G("Paper lamp", "Paper", 500, 6, "paper-lamp.jpg", "Warm woven lamp shade crafted from recycled paper."),
+            G("Glass vase", "Glass", 440, 8, "glass-vase.jpg", "Handcrafted decorative vase from melted recycled glass."),
+            G("Storage jars", "Glass", 360, 10, "storage-jars.jpg", "Airtight kitchen jars made from 100% recycled glass."),
+            G("Bluetooth speaker", "Electronics", 900, 5, "bluetooth-speaker.jpg", "Compact wireless speaker built from recovered electronics."),
+            G("LED desk lamp", "Electronics", 600, 7, "led-lamp.jpg", "Energy-saving desk lamp assembled from recycled components.")
         };
         db.FinishedGoods.AddRange(goods);
         db.SaveChanges();
@@ -76,7 +76,7 @@ public static class Seed
             new Shipment { BusinessId = factory.Id, FinishedGoodId = notebook.Id, Quantity = 5, Received = false, CreatedAt = now.AddDays(-1) });
 
         // a finished order (no review yet, so the customer sees the "leave a review" prompt)
-        db.Purchases.Add(new Purchase { UserId = customer.Id, CustomerName = customer.FullName, Phone = customer.Phone, FinishedGoodId = cup.Id, Quantity = 1, PaidWith = "Coins", Amount = 100, Status = OrderStatus.Confirmed, DeliveryId = delivery.Id, Address = customer.Address, CreatedAt = now.AddDays(-3) });
+        db.Purchases.Add(new Purchase { UserId = customer.Id, CustomerName = customer.FullName, Phone = customer.Phone, FinishedGoodId = cup.Id, Quantity = 1, PaidWith = "Coins", Amount = cup.PriceCoins, Status = OrderStatus.Confirmed, DeliveryId = delivery.Id, Address = customer.Address, CreatedAt = now.AddDays(-3) });
         // live demo orders for the delivery person and the admin
         var frame = goods.First(x => x.Name == "Photo frame");
         notebook.Stock--; frame.Stock--;
