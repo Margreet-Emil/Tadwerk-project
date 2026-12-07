@@ -24,11 +24,11 @@ public static class Seed
         var factory = U("Partner Recycling Factory", "factory@tadweerk.com", "Factory@123", Roles.Business);
         db.Users.AddRange(admin, collector, delivery, customer, company, factory);
 
-        var plastic = new Material { Name = "Plastic", StockKg = 500, CoinsPerKg = 40, KgPerLiter = 0.03 };
-        var paper = new Material { Name = "Paper", StockKg = 120, CoinsPerKg = 15 };
-        var metal = new Material { Name = "Metal", StockKg = 45, CoinsPerKg = 85 };
-        var glass = new Material { Name = "Glass", StockKg = 80, CoinsPerKg = 25 };
-        var electronics = new Material { Name = "Electronics", StockKg = 0, CoinsPerKg = 100 };
+ var plastic     = new Material { Name = "Plastic",     StockKg = 500, CoinsPerKg = 10, KgPerLiter = 0.03 };
+var paper       = new Material { Name = "Paper",       StockKg = 120, CoinsPerKg = 6 };
+var metal       = new Material { Name = "Metal",       StockKg = 45,  CoinsPerKg = 15 };
+var glass       = new Material { Name = "Glass",       StockKg = 80,  CoinsPerKg = 2 };
+var electronics = new Material { Name = "Electronics", StockKg = 0,   CoinsPerKg = 20 };
         db.Materials.AddRange(plastic, paper, metal, glass, electronics);
 
         FinishedGood G(string name, string tag, int price, int stock, string img, string desc) =>
