@@ -36,6 +36,29 @@ using (var scope = app.Services.CreateScope())
     Seed.Run(db, hasher);
     EnsureExtraCatalog(db);
     EnsureDeliveryUser(db, hasher);
+    EnsureRequestPrices(db);
+}
+
+// Open requests created before prices existed get today's price.
+static void EnsureRequestPrices(AppDbContext db)
+{
+    var open = db.BusinessRequests.Include(r => r.Material)
+        .Where(r => r.UnitPrice == 0 && (r.Status == BizStatus.Pending || r.Status == BizStatus.PartialOffer || r.Status == BizStatus.Waiting))
+        .ToList();
+    foreach (var r in open) r.UnitPrice = Rates.PricePerKg(r.Material!.Name);
+
+    // Factory jobs belong to collectors: unfinished ones given to anyone else return to the admin.
+    var wrong = db.BusinessRequests.Include(r => r.Material)
+        .Where(r => (r.Status == BizStatus.Assigned || r.Status == BizStatus.PickedUp || r.Status == BizStatus.Arrived)
+            && r.Delivery!.Role != Roles.Collector)
+        .ToList();
+    foreach (var r in wrong)
+    {
+        r.Material!.StockKg += r.RequestedKg;
+        r.Status = BizStatus.Pending;
+        r.DeliveryId = null;
+    }
+    db.SaveChanges();
 }
 
 static void EnsureDeliveryUser(AppDbContext db, IPasswordHasher<AppUser> hasher)
@@ -213,6 +236,9 @@ static void UpgradeOldDatabase(AppDbContext db)
     AddIfMissing("Purchases", "Address", "TEXT NOT NULL DEFAULT ''");
     AddIfMissing("Purchases", "Phone", "TEXT NOT NULL DEFAULT ''");
     AddIfMissing("Purchases", "DeliveryId", "INTEGER NULL REFERENCES Users(Id)");
+    AddIfMissing("BusinessRequests", "UnitPrice", "INTEGER NOT NULL DEFAULT 0");
+    AddIfMissing("BusinessRequests", "DeliveryId", "INTEGER NULL REFERENCES Users(Id)");
+    AddIfMissing("BusinessRequests", "PaidAt", "TEXT NULL");
     AddIfMissing("Users", "Phone", "TEXT NOT NULL DEFAULT ''");
     AddIfMissing("Users", "Address", "TEXT NOT NULL DEFAULT ''");
     AddIfMissing("PickupRequests", "ItemName", "TEXT NOT NULL DEFAULT ''");

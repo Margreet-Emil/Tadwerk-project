@@ -58,12 +58,12 @@ public class BusinessController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var r = new BusinessRequest { BusinessId = User.UserId(), MaterialId = m.Id, RequestedKg = kg, CreatedAt = DateTime.UtcNow };
+        var r = new BusinessRequest { BusinessId = User.UserId(), MaterialId = m.Id, RequestedKg = kg, UnitPrice = Rates.PricePerKg(m.Name), CreatedAt = DateTime.UtcNow };
 
         if (m.StockKg >= kg)
         {
             r.Status = BizStatus.Pending;
-            TempData["ok"] = "Request sent to the admin.";
+            TempData["ok"] = $"Request sent to the admin. Total: {kg * r.UnitPrice:N0} EGP, paid in cash on delivery.";
         }
         else if (acceptPartial && m.StockKg > 0)
         {

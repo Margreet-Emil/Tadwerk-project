@@ -17,6 +17,7 @@
         <div class="mat-info">
             <strong>@m.Name</strong>
             <span class="mat-kg">@Fmt.Kg(m.StockKg)</span>
+            <span class="muted">@Rates.PricePerKg(m.Name) EGP / kg</span>
         </div>
         <span class="chip @(m.StockKg > 0 ? "collected" : "rejected")">@(m.StockKg > 0 ? "Available" : "Out of stock")</span>
     </div>
@@ -31,7 +32,7 @@
             <label for="materialId">Material</label>
             <select id="materialId" name="materialId">
                 @foreach (var m in Model.Materials) {
-                    <option value="@m.Id" data-stock="@m.StockKg.ToString(CultureInfo.InvariantCulture)" data-name="@m.Name">@m.Name</option>
+                    <option value="@m.Id" data-stock="@m.StockKg.ToString(CultureInfo.InvariantCulture)" data-name="@m.Name" data-price="@Rates.PricePerKg(m.Name)">@m.Name</option>
                 }
             </select>
         </div>
@@ -68,6 +69,7 @@
             <div class="offer-body">
                 <h3>You asked for @Fmt.Kg(r.RequestedKg) of @r.Material!.Name</h3>
                 <div class="offer-amount">Only @Fmt.Kg(r.OfferedKg ?? 0) available now</div>
+                <div>💵 Total: <strong>@(((r.OfferedKg ?? 0) * r.UnitPrice).ToString("N0")) EGP</strong> — cash on delivery</div>
                 <p class="muted" style="margin:6px 0 0">Take what we have, or decline and wait for more.</p>
                 <div class="row">
                     <form asp-controller="Business" asp-action="Respond" asp-route-id="@r.Id" method="post">
@@ -87,7 +89,7 @@
 
 <div class="card tablecard slide-up" style="--d:.25s">
 <table>
-    <thead><tr><th>Date</th><th>Material</th><th>Quantity</th><th>Status</th></tr></thead>
+    <thead><tr><th>Date</th><th>Material</th><th>Quantity</th><th>Total (cash)</th><th>Status</th></tr></thead>
     <tbody>
     @foreach (var r in Model.Requests)
     {
@@ -95,10 +97,11 @@
             <td>@r.CreatedAt.ToString("dd MMM", CultureInfo.InvariantCulture)</td>
             <td>@r.Material!.Name</td>
             <td>@Fmt.Kg(r.RequestedKg)</td>
-            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+            <td>@(r.UnitPrice > 0 ? $"💵 {r.TotalPrice:N0} EGP" : "—")</td>
+            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span><partial name="_BizTracking" model="r" /></td>
         </tr>
     }
-    @if (!Model.Requests.Any()) { <tr><td colspan="4" class="muted">No requests yet.</td></tr> }
+    @if (!Model.Requests.Any()) { <tr><td colspan="5" class="muted">No requests yet.</td></tr> }
     </tbody>
 </table>
 </div>
@@ -163,6 +166,9 @@
         var qty = parseFloat(qIn.value) || 0;
         var kg = uIn.value === 'ton' ? qty * 1000 : qty;
         if (kg <= 0) { preview.innerHTML = ''; return; }
+        var price = parseFloat(opt.dataset.price) || 0;
+        var payKg = stock > 0 ? Math.min(kg, stock) : kg;
+        var pay = '<span class="preview ok">💵 Total: ' + Math.round(payKg * price).toLocaleString('en') + ' EGP (' + price + ' EGP/kg) — cash on delivery</span> ';
         if (stock >= kg) {
             preview.innerHTML = '<span class="preview ok">✅ ' + stock.toLocaleString() + ' kg in stock — your request will be sent directly to admin.</span>';
         } else if (stock > 0) {
@@ -170,6 +176,7 @@
         } else {
             preview.innerHTML = '<span class="preview err">❌ Out of stock. Your request will go on the waiting list.</span>';
         }
+        preview.innerHTML = pay + preview.innerHTML;
     }
     sel.addEventListener('change', updatePreview);
     qIn.addEventListener('input', updatePreview);
@@ -221,6 +228,7 @@
             var avail = stock >= 1000 ? (stock / 1000).toFixed(2) + ' ton' : stock.toLocaleString() + ' kg';
             var asked = kg >= 1000 ? (kg / 1000).toFixed(2) + ' ton' : kg.toLocaleString() + ' kg';
             showModal(
+                'Total to pay: ' + Math.round(stock * parseFloat(sel.selectedOptions[0].dataset.price)).toLocaleString('en') + ' EGP, cash on delivery. ' +
                 'You asked for ' + asked + ' of ' + matName + ', but only ' + avail + ' is available right now. Do you want to accept this amount and continue?',
                 '✅ Accept ' + avail + ' & send',
                 function () { submitRequest(materialId, quantity, unit, true); }

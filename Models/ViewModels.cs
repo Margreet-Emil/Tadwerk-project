@@ -42,6 +42,8 @@ public class AdminVm
     public List<Shipment> Shipments { get; set; } = new();
     public List<Material> Materials { get; set; } = new();
     public List<Purchase> Orders { get; set; } = new();
+    public int FactoryRevenue { get; set; }   // cash collected from factories
+    public int ShopRevenue { get; set; }      // cash collected from shop orders
 }
 public class AdminUserDetailsVm
 {
@@ -53,6 +55,7 @@ public class AdminUserDetailsVm
 }
 public class CollectorVm
 {
+    public List<BusinessRequest> FactoryJobs { get; set; } = new();
     public List<PickupRequest> Pickups { get; set; } = new();
 }
 public class DeliveryVm

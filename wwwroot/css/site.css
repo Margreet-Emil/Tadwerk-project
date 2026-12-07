@@ -229,7 +229,7 @@ main h2 i.bi { color: var(--g2); }
 .chip.approved, .chip.assigned { background: #E0ECFF; color: #1B3F8B; }
 .chip.partialoffer { background: #FFE6D6; color: #8A3B00; }
 .chip.rejected, .chip.declined, .chip.cancelled { background: var(--red2); color: #8E1F17; }
-.chip.outfordelivery { background: #FFE9C7; color: #7A4B00; }
+.chip.pickedup, .chip.arrived, .chip.outfordelivery { background: #FFE9C7; color: #7A4B00; }
 
 /* ── Page header & inner dashboard helpers ── */
 .page-header { padding: 20px 0 8px; }

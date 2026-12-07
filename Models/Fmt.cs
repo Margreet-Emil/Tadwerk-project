@@ -7,6 +7,16 @@ public static class Rates
 {
     public const int VoucherCoins = 100;   // 1 voucher = 100 coins (change here)
     public static int VouchersFor(int coins) => (coins + VoucherCoins - 1) / VoucherCoins;
+    // Factory selling prices in EGP per kg (change here)
+    public static int PricePerKg(string? material) => (material ?? "").ToLowerInvariant() switch
+    {
+        "plastic" => 15,
+        "paper" => 8,
+        "metal" => 40,
+        "glass" => 3,
+        "electronics" => 60,
+        _ => 10
+    };
     public static int EgpFor(int coins) => Math.Max(10, (int)Math.Round(coins * 0.5));
 }
 
@@ -29,6 +39,9 @@ public static class Fmt
         BizStatus.Pending => "Waiting for admin",
         BizStatus.PartialOffer => "Partial offer: your answer needed",
         BizStatus.Waiting => "Waiting for stock",
+        BizStatus.Assigned => "Assigned to collector",
+        BizStatus.PickedUp => "Picked up, on the way",
+        BizStatus.Arrived => "Arrived, waiting for cash",
         BizStatus.Delivered => "Delivered",
         BizStatus.Declined => "Declined by business",
         _ => "Rejected"

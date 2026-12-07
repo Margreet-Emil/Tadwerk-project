@@ -129,6 +129,29 @@
     </div>
 }
 
+@if (Model.User.Role == Roles.Collector)
+{
+    <h2 class="section-title">🏭 Factory Deliveries (@Model.BizRequests.Count)</h2>
+    <div class="card tablecard mb-4">
+        <table>
+            <thead><tr><th>Factory</th><th>Material</th><th>Quantity</th><th>Total (cash)</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.BizRequests)
+            {
+                <tr>
+                    <td>@r.Business?.FullName</td>
+                    <td>@r.Material?.Name</td>
+                    <td>@Fmt.Kg(r.RequestedKg)</td>
+                    <td>@(r.UnitPrice > 0 ? $"{r.TotalPrice:N0} EGP" : "—")</td>
+                    <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+                </tr>
+            }
+            @if (!Model.BizRequests.Any()) { <tr><td colspan="5" class="muted text-center py-4">No factory deliveries.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+}
+
 @if (Model.User.Role == Roles.Business)
 {
     <h2 class="section-title">🏭 Material Requests (@Model.BizRequests.Count)</h2>

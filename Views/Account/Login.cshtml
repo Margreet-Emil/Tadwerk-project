@@ -20,7 +20,12 @@
 
                     <div class="mb-4">
                         <label class="form-label" for="password">Password</label>
-                        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+                        <div class="position-relative">
+                            <input class="form-control pe-5" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+                            <button type="button" id="togglePassword" class="position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent px-3 text-muted" aria-label="Show password">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="mb-3 form-check">
@@ -38,3 +43,13 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        var input = document.getElementById('password');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+        this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+</script>

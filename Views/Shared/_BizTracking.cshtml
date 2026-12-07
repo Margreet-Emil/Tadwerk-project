@@ -1,0 +1,20 @@
+@model BusinessRequest
+@{
+    var step = Model.Status switch
+    {
+        BizStatus.Assigned => 1,
+        BizStatus.PickedUp => 2,
+        BizStatus.Arrived => 3,
+        BizStatus.Delivered when Model.PaidAt != null => 4,
+        _ => 0
+    };
+}
+@if (step > 0)
+{
+    <div class="muted" style="font-size:.85rem;margin-top:6px">
+        <div>✅ Collector assigned@(Model.Delivery != null ? ": " + Model.Delivery.FullName : "")</div>
+        <div>@(step >= 2 ? "✅" : "⬜") Picked up the materials</div>
+        <div>@(step >= 3 ? "✅" : "⬜") Arrived at the factory</div>
+        <div>@(step >= 4 ? "✅" : "⬜") Factory paid cash &amp; received</div>
+    </div>
+}

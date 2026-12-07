@@ -5,7 +5,7 @@
 <div class="page-header fade-in">
     <span class="pill">🚐 Collector Dashboard</span>
     <h1>My pickups</h1>
-    <p class="muted">Collect recyclable materials from customers and confirm the real weight. Delivering finished goods is done by the delivery team.</p>
+    <p class="muted">Collect recyclable materials from customers and confirm the real weight. You also take sold materials to factories and collect the cash. Shop orders are handled by the delivery team.</p>
 </div>
 
 <h2 class="section-title slide-up" style="--d:.05s">♻️ Material pickups to collect</h2>
@@ -32,3 +32,42 @@
     </tbody>
 </table>
 </div>
+
+<h2 class="section-title">🏭 Factory deliveries</h2>
+<div class="grid2">
+@foreach (var r in Model.FactoryJobs.Where(x => x.Status != BizStatus.Delivered))
+{
+    <div class="card delivery-card">
+        <h3>@r.Material!.Name · @Fmt.Kg(r.RequestedKg) <span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></h3>
+        <div class="meta" style="margin-top:8px">
+            <div>🏭 <strong>@r.Business!.FullName</strong></div>
+            <div>📞 @(string.IsNullOrWhiteSpace(r.Business.Phone) ? r.Business.Email : r.Business.Phone)</div>
+            <div>📍 @(string.IsNullOrWhiteSpace(r.Business.Address) ? "No address" : r.Business.Address)</div>
+            <div>💵 Collect <strong>@r.TotalPrice.ToString("N0") EGP</strong> cash</div>
+        </div>
+        <partial name="_BizTracking" model="r" />
+        <div class="big-actions">
+            <form asp-controller="Collector" asp-action="FactoryNext" asp-route-id="@r.Id" method="post">
+                <input type="hidden" name="from" value="@r.Status">
+                <button class="btn small">@(r.Status == BizStatus.Assigned ? "📦 I picked up the materials" : r.Status == BizStatus.PickedUp ? "📍 I arrived at the factory" : "💵 Cash received & handed over")</button>
+            </form>
+            <form asp-controller="Collector" asp-action="FactoryFailed" asp-route-id="@r.Id" method="post"><button class="btn small danger">Could not deliver</button></form>
+        </div>
+    </div>
+}
+</div>
+@if (!Model.FactoryJobs.Any(x => x.Status != BizStatus.Delivered)) { <div class="card muted" style="text-align:center">No factory deliveries waiting.</div> }
+@if (Model.FactoryJobs.Any(x => x.Status == BizStatus.Delivered))
+{
+    <div class="card tablecard" style="margin-top:14px">
+    <table>
+        <thead><tr><th>Factory</th><th>Material</th><th>Cash collected</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.FactoryJobs.Where(x => x.Status == BizStatus.Delivered))
+        {
+            <tr><td>@r.Business!.FullName</td><td>@r.Material!.Name · @Fmt.Kg(r.RequestedKg)</td><td>@r.TotalPrice.ToString("N0") EGP</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

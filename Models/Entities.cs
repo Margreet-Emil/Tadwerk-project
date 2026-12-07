@@ -10,7 +10,7 @@ public static class Roles
 }
 
 public enum PickupStatus { Pending, Approved, Collected, Rejected }
-public enum BizStatus { Pending, PartialOffer, Waiting, Delivered, Declined, Rejected }
+public enum BizStatus { Pending, PartialOffer, Waiting, Delivered, Declined, Rejected, Assigned, PickedUp, Arrived }
 // OutForDelivery is appended at the end so ids already stored in an old database keep their meaning
 public enum OrderStatus { Pending, Assigned, Delivered, Confirmed, Cancelled, OutForDelivery }
 
@@ -69,6 +69,11 @@ public class BusinessRequest
     public double RequestedKg { get; set; }
     public double? OfferedKg { get; set; }
     public BizStatus Status { get; set; } = BizStatus.Pending;
+    public int UnitPrice { get; set; }            // EGP per kg, saved when the request is made
+    public int TotalPrice => (int)Math.Round(RequestedKg * UnitPrice);   // paid in cash
+    public int? DeliveryId { get; set; }
+    public AppUser? Delivery { get; set; }
+    public DateTime? PaidAt { get; set; }         // set when the factory pays and receives
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

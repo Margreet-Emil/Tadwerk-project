@@ -8,6 +8,13 @@
     <p class="muted">View all accounts (Customers, Delivery, Collectors, Businesses), their details &amp; orders, and manage pickups and stock.</p>
 </div>
 
+<h2 class="section-title">💰 Revenue (cash received)</h2>
+<div class="grid3">
+    <div class="card stat"><span class="muted">💰 Total revenue</span><strong class="green num">@((Model.FactoryRevenue + Model.ShopRevenue).ToString("N0")) EGP</strong></div>
+    <div class="card stat"><span class="muted">🏭 From factories</span><strong class="green num">@Model.FactoryRevenue.ToString("N0") EGP</strong></div>
+    <div class="card stat"><span class="muted">🛍️ From shop cash orders</span><strong class="green num">@Model.ShopRevenue.ToString("N0") EGP</strong></div>
+</div>
+
 <h2 class="section-title">👥 Accounts Directory</h2>
 <div class="card p-4 mb-4">
     <ul class="nav nav-pills gap-2 mb-3" id="accountsTab" role="tablist">
@@ -198,7 +205,7 @@
 <h2 class="section-title">🏭 Factory requests</h2>
 <div class="card tablecard">
 <table>
-    <thead><tr><th>Factory</th><th>Material</th><th>Asked for</th><th>Status</th><th>Action</th></tr></thead>
+    <thead><tr><th>Factory</th><th>Material</th><th>Asked for</th><th>Total (cash)</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
     @foreach (var r in Model.BizRequests)
     {
@@ -206,12 +213,18 @@
             <td><a asp-action="UserDetails" asp-route-id="@r.BusinessId"><strong>@r.Business!.FullName</strong></a></td>
             <td>@r.Material!.Name</td>
             <td>@Fmt.Kg(r.RequestedKg)@(r.Status == BizStatus.PartialOffer ? $" (offered {Fmt.Kg(r.OfferedKg ?? 0)})" : "")</td>
-            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span></td>
+            <td>@(r.UnitPrice > 0 ? $"💵 {r.TotalPrice:N0} EGP" : "—")</td>
+            <td><span class="chip @r.Status.ToString().ToLower()">@Fmt.Label(r.Status)</span><partial name="_BizTracking" model="r" /></td>
             <td>
             @if (r.Status == BizStatus.Pending)
             {
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <form asp-controller="Admin" asp-action="ApproveBusiness" asp-route-id="@r.Id" method="post"><button class="btn small">✅ Approve</button></form>
+                <form asp-controller="Admin" asp-action="ApproveBusiness" asp-route-id="@r.Id" method="post" class="inline">
+                    <select name="collectorId" aria-label="Collector" style="width:160px">
+                        @foreach (var c in Model.Collectors) { <option value="@c.Id">@c.FullName</option> }
+                    </select>
+                    <button class="btn small">✅ Approve</button>
+                </form>
                 <form asp-controller="Admin" asp-action="RejectBusiness" asp-route-id="@r.Id" method="post"><button class="btn small danger">❌ Reject</button></form>
                 </div>
             }
@@ -262,7 +275,7 @@
 
 <h2 class="section-title">👥 Staff accounts</h2>
 <div class="card p-4">
-    <p class="muted mb-3">Collectors pick up materials. Delivery people deliver finished goods. Neither can register by themselves, only you can create them.
+    <p class="muted mb-3">Collectors pick up materials and deliver them to factories. Delivery people deliver finished goods. Neither can register by themselves, only you can create them.
     Current: @Model.Collectors.Count collector(s), @Model.DeliveryStaff.Count delivery person(s).</p>
     <form asp-controller="Admin" asp-action="AddStaff" method="post" class="form">
         <div><label for="sfName">Full name</label><input id="sfName" name="fullName" required /></div>

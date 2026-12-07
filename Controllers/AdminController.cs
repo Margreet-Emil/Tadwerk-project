@@ -23,11 +23,15 @@ public class AdminController : Controller
             Collectors = await _db.Users.Where(u => u.Role == Roles.Collector).OrderBy(u => u.FullName).ToListAsync(),
             DeliveryStaff = await _db.Users.Where(u => u.Role == Roles.Delivery).OrderBy(u => u.FullName).ToListAsync(),
             Businesses = await _db.Users.Where(u => u.Role == Roles.Business).OrderBy(u => u.FullName).ToListAsync(),
-            BizRequests = await _db.BusinessRequests.Include(r => r.Business).Include(r => r.Material).OrderByDescending(r => r.Id).Take(50).ToListAsync(),
+            BizRequests = await _db.BusinessRequests.Include(r => r.Business).Include(r => r.Material).Include(r => r.Delivery).OrderByDescending(r => r.Id).Take(50).ToListAsync(),
             Shipments = await _db.Shipments.Include(s => s.Business).Include(s => s.FinishedGood).OrderByDescending(s => s.Id).Take(30).ToListAsync(),
             Materials = await _db.Materials.OrderBy(m => m.Name).ToListAsync(),
             Orders = await _db.Purchases.Include(p => p.User).Include(p => p.FinishedGood).Include(p => p.Delivery).OrderByDescending(p => p.Id).Take(50).ToListAsync()
         };
+        vm.FactoryRevenue = (await _db.BusinessRequests.Where(r => r.PaidAt != null).ToListAsync()).Sum(r => r.TotalPrice);
+        vm.ShopRevenue = await _db.Purchases
+            .Where(p => p.PaidWith == "Cash" && (p.Status == OrderStatus.Delivered || p.Status == OrderStatus.Confirmed))
+            .SumAsync(p => p.Amount);
         return View(vm);
     }
 
@@ -48,6 +52,8 @@ public class AdminController : Controller
         {
             vm.Pickups = await _db.PickupRequests.Include(r => r.User).Include(r => r.Material)
                 .Where(r => r.CollectorId == id).OrderByDescending(r => r.Id).ToListAsync();
+            vm.BizRequests = await _db.BusinessRequests.Include(r => r.Material).Include(r => r.Business)
+                .Where(r => r.DeliveryId == id).OrderByDescending(r => r.Id).ToListAsync();
         }
         else if (u.Role == Roles.Delivery)
         {
@@ -120,7 +126,7 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> ApproveBusiness(int id)
+    public async Task<IActionResult> ApproveBusiness(int id, int collectorId)
     {
         var r = await _db.BusinessRequests.Include(x => x.Material).FirstOrDefaultAsync(x => x.Id == id && x.Status == BizStatus.Pending);
         if (r == null) return RedirectToAction(nameof(Index));
@@ -129,10 +135,16 @@ public class AdminController : Controller
             TempData["err"] = $"Only {Fmt.Kg(r.Material.StockKg)} of {r.Material.Name} is in stock now. Not enough for this request.";
             return RedirectToAction(nameof(Index));
         }
+        if (!await _db.Users.AnyAsync(x => x.Id == collectorId && x.Role == Roles.Collector))
+        {
+            TempData["err"] = "Choose a collector.";
+            return RedirectToAction(nameof(Index));
+        }
         r.Material.StockKg -= r.RequestedKg;
-        r.Status = BizStatus.Delivered;
+        r.Status = BizStatus.Assigned;
+        r.DeliveryId = collectorId;   // the collector who takes it to the factory
         await _db.SaveChangesAsync();
-        TempData["ok"] = $"Approved. {Fmt.Kg(r.RequestedKg)} of {r.Material.Name} goes to the business.";
+        TempData["ok"] = $"Approved. {Fmt.Kg(r.RequestedKg)} of {r.Material.Name} assigned to the collector. Cash to collect: {r.TotalPrice:N0} EGP.";
         return RedirectToAction(nameof(Index));
     }
 
